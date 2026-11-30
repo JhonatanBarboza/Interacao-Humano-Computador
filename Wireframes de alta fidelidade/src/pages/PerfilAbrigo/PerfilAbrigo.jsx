@@ -1,5 +1,6 @@
-import { useRef } from "react";
-import { useParams } from "react-router-dom";
+import { useCallback, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Trilha } from "../../components/Navegacao/Trilha";
 import {
   ArrowRight,
   AtSign,
@@ -38,6 +39,21 @@ export function PerfilAbrigo() {
   const { id } = useParams();
   const dados = useDados();
   const carrossel = useRef(null);
+  const [temRolagem, setTemRolagem] = useState(false);
+  // H14: as setas só aparecem quando há o que rolar
+  const medirCarrossel = useCallback((el) => {
+    carrossel.current = el;
+    if (!el) return undefined;
+    const medir = () => setTemRolagem(el.scrollWidth > el.clientWidth + 1);
+    const observador = new ResizeObserver(medir);
+    observador.observe(el);
+    [...el.children].forEach((filho) => observador.observe(filho));
+    medir();
+    return () => {
+      observador.disconnect();
+      carrossel.current = null;
+    };
+  }, []);
   const abrigo = getAbrigoById(dados, id);
   useTitulo(abrigo?.nome ?? "Abrigo não encontrado");
 
@@ -64,6 +80,8 @@ export function PerfilAbrigo() {
   return (
     <PageShell>
       <main id="conteudo" tabIndex={-1} className="container">
+        <Trilha atual={abrigo.nome} meio={[{ to: "/abrigos", texto: "Abrigos" }]} />
+
         <section className={styles.hero}>
           <span className={styles.heroIcon} aria-hidden="true">
             <Home size={44} />
@@ -77,7 +95,7 @@ export function PerfilAbrigo() {
           </div>
         </section>
 
-        <div className={styles.duasColunas}>
+        <div className={styles.empilhado}>
           <Panel>
             <SectionTitle icon={Building2} title="Sobre a instituição" />
             <p className={styles.texto}>{abrigo.sobre}</p>
@@ -180,19 +198,23 @@ export function PerfilAbrigo() {
             <EmptyState title="Nenhum animal disponível no momento" description="Volte em breve ou ajude o abrigo de outras formas." />
           ) : (
             <div className={styles.carrosselWrap}>
-              <button type="button" className={[styles.seta, styles.setaEsq].join(" ")} aria-label="Animais anteriores" onClick={() => rolar(-1)}>
-                <ChevronLeft size={20} />
-              </button>
-              <div className={styles.carrossel} ref={carrossel}>
+              {temRolagem && (
+                <button type="button" className={[styles.seta, styles.setaEsq].join(" ")} aria-label="Animais anteriores" onClick={() => rolar(-1)}>
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+              )}
+              <div className={styles.carrossel} ref={medirCarrossel} key={disponiveis.length}>
                 {disponiveis.map((animal) => (
                   <div className={styles.slide} key={animal.id}>
                     <AnimalCard animal={animal} />
                   </div>
                 ))}
               </div>
-              <button type="button" className={[styles.seta, styles.setaDir].join(" ")} aria-label="Próximos animais" onClick={() => rolar(1)}>
-                <ChevronRight size={20} />
-              </button>
+              {temRolagem && (
+                <button type="button" className={[styles.seta, styles.setaDir].join(" ")} aria-label="Próximos animais" onClick={() => rolar(1)}>
+                  <ChevronRight size={20} aria-hidden="true" />
+                </button>
+              )}
             </div>
           )}
 
@@ -202,8 +224,10 @@ export function PerfilAbrigo() {
               <ul>
                 {adotados.map((a) => (
                   <li key={a.id}>
-                    {a.fotos?.[0] ? <img src={a.fotos[0]} alt="" /> : <PawPrint size={18} aria-hidden="true" />}
-                    {a.nome}
+                    <Link to={`/animal/${a.id}`}>
+                      {a.fotos?.[0] ? <img src={a.fotos[0]} alt="" /> : <PawPrint size={18} aria-hidden="true" />}
+                      {a.nome}
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -222,7 +246,7 @@ export function PerfilAbrigo() {
           </Panel>
         )}
 
-        <div className={[styles.duasColunas, styles.bloco].join(" ")}>
+        <div className={[styles.empilhado, styles.bloco].join(" ")}>
           <Panel>
             <SectionTitle icon={Newspaper} title="Últimos resgates e eventos" />
             <PostList posts={posts.slice(0, 3)} />

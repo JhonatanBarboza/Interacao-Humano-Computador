@@ -39,13 +39,13 @@
   font-size: var(--text-md);
 }
 
-.duasColunas {
+.empilhado {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
 }
 
-.duasColunas > * {
+.empilhado > * {
   margin: 0 !important;
 }
 
@@ -66,6 +66,7 @@
 }
 
 .contatos li {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -137,16 +138,18 @@
 }
 
 .carrossel {
+  position: relative; /* contém os textos sr-only (absolutos) dentro da área de rolagem */
   display: flex;
   gap: var(--space-4);
   overflow-x: auto;
+  justify-content: safe center;
   scroll-snap-type: x mandatory;
   padding: var(--space-1) var(--space-1) var(--space-3);
   scrollbar-width: thin;
 }
 
 .slide {
-  flex: 0 0 280px;
+  flex: 0 0 min(280px, 100%);
   scroll-snap-align: start;
   display: flex;
 }
@@ -196,7 +199,9 @@
   gap: var(--space-3);
 }
 
-.adotados li {
+.adotados a {
+  text-decoration: underline;
+  min-height: 36px;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -258,10 +263,6 @@
 }
 
 @media (max-width: 860px) {
-  .duasColunas {
-    grid-template-columns: 1fr;
-  }
-
   .hero {
     flex-direction: column;
     text-align: center;

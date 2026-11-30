@@ -114,7 +114,10 @@ export function Abrigos() {
                 <li
                   key={abrigo.id}
                   className={[styles.item, abrigo.id === ativoId ? styles.itemAtivo : ""].join(" ")}
+                  data-abrigo-item
                   onMouseEnter={() => setAtivoId(abrigo.id)}
+                  onFocus={() => setAtivoId(abrigo.id)}
+                  onClick={() => setAtivoId(abrigo.id)}
                 >
                   <h2 className={styles.itemNome}>{abrigo.nome}</h2>
                   <p className={styles.itemLocal}>

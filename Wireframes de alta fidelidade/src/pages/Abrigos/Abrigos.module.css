@@ -121,3 +121,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+.layout > * {
+  min-width: 0;
+}
