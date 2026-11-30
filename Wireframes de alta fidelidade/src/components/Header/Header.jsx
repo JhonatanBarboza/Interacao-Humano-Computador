@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { ultimaBusca } from "../../hooks/ultimaBusca";
-import { Building2, Heart, Home } from "lucide-react";
+import { Building2, Heart, Home, LogIn } from "lucide-react";
+import { useSessao } from "../../hooks/useSessao";
 import { Logo } from "../Logo/Logo";
 import { IconeAjudar } from "../icones";
 import { useFavorites } from "../../hooks/useFavorites";
@@ -12,6 +13,7 @@ const navLinkClass = ({ isActive }) => (isActive ? `${styles.link} ${styles.acti
 export function Header() {
   const { favoritos } = useFavorites();
   const location = useLocation();
+  const { abrigoId } = useSessao();
   // H11: "Início" e o logotipo voltam à busca com os mesmos filtros
   const inicio = { pathname: "/", search: location.pathname === "/" ? location.search : ultimaBusca() };
 
@@ -39,6 +41,9 @@ export function Header() {
       </nav>
 
       <div className={styles.actions}>
+        <Button to={abrigoId ? "/painel" : "/login"} variant="ghost" size="sm">
+          <LogIn size={16} aria-hidden="true" /> {abrigoId ? "Meu painel" : "Sou uma ONG"}
+        </Button>
         <Button to="/como-ajudar" variant="secondary" size="sm">
           <IconeAjudar size={16} aria-hidden="true" /> Quero Ajudar
         </Button>
