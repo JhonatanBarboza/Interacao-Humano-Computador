@@ -37,13 +37,10 @@ export function getPosts(dados, abrigoId) {
     .sort((a, b) => (a.data < b.data ? 1 : -1));
 }
 
-const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-
-/** "2026-04-12" → { dia: "12", mes: "Abr", completa: "12 Abr 2026" } */
+/** "2026-04-12" → "12/04/2026" (H32) */
 export function formatarData(iso) {
-  const [ano, mes, dia] = iso.split("-");
-  const nomeMes = MESES[Number(mes) - 1];
-  return { dia, mes: nomeMes, completa: `${dia} ${nomeMes} ${ano}` };
+  const [ano, mes, dia] = String(iso ?? "").split("-");
+  return dia ? `${dia}/${mes}/${ano}` : "";
 }
 
 export function linkWhatsApp(telefone) {

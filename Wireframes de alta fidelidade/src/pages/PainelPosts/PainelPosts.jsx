@@ -177,7 +177,7 @@ function Posts({ abrigo }) {
             <li key={post.id} className={[styles.item, form.id === post.id ? styles.itemEditando : ""].join(" ")}>
               <div className={styles.itemInfo}>
                 <span className={styles.itemMeta}>
-                  {TIPOS_POST[post.tipo]} · {formatarData(post.data).completa}
+                  {TIPOS_POST[post.tipo]} · {formatarData(post.data)}
                 </span>
                 <strong>{post.titulo}</strong>
                 <p>{post.descricao}</p>
