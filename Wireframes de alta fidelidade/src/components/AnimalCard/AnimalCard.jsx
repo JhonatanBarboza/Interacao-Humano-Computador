@@ -1,4 +1,8 @@
-import { ArrowRight, Heart, MapPin } from "lucide-react";
+import { ArrowRight, Calendar, Heart, MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
+import { rotuloRaca } from "../../data/raca";
+import { estiloDoCard } from "../../data/fotos";
+import { nomeCidade } from "../../data/distancias";
 import { IconePorte, IconeTemperamento, iconeDaEspecie, iconeDoSexo } from "../icones";
 import { getAbrigoById, useDados } from "../../data";
 import { useFavorites } from "../../hooks/useFavorites";
@@ -20,7 +24,7 @@ export function AnimalCard({ animal, nivel: Titulo = "h3" }) {
     <article className={styles.card}>
       <div className={styles.photo}>
         {foto ? (
-          <img src={foto} alt={`Foto de ${animal.nome}`} loading="lazy" />
+          <img src={foto} alt={`Foto de ${animal.nome}`} loading="lazy" style={estiloDoCard(foto)} />
         ) : (
           <EspecieIcon className={styles.especieIcon} aria-hidden="true" />
         )}
@@ -44,12 +48,16 @@ export function AnimalCard({ animal, nivel: Titulo = "h3" }) {
 
       <div className={styles.body}>
         <Titulo className={styles.name}>{animal.nome}</Titulo>
+        <p className={styles.raca}>{rotuloRaca(animal.raca)}</p>
         <div className={styles.meta}>
           <Chip>
-            <EspecieIcon size={12} /> {animal.especie}
+            <EspecieIcon size={14} aria-hidden="true" /> {animal.especie}
           </Chip>
           <Chip>
-            <SexoIcon size={12} /> {animal.idade}
+            <SexoIcon size={14} aria-hidden="true" /> {animal.sexo}
+          </Chip>
+          <Chip>
+            <Calendar size={14} aria-hidden="true" /> {animal.idade}
           </Chip>
           <Chip>
             <IconePorte size={14} aria-hidden="true" /> {animal.porte}
@@ -62,10 +70,29 @@ export function AnimalCard({ animal, nivel: Titulo = "h3" }) {
         </div>
         <p className={styles.desc}>{animal.resumo}</p>
         <div className={styles.footer}>
-          <span className={styles.local}>
-            <MapPin size={13} /> {abrigo ? `${abrigo.nome} · ${abrigo.cidade.replace(/ - [A-Z]{2}$/, "")}` : "—"}
-          </span>
-          <Button to={`/animal/${animal.id}`} variant="secondary" size="sm" aria-label={`Ver mais sobre ${animal.nome}`}>
+          {abrigo ? (
+            // H36: atalho para o endereço e o mapa do abrigo, no lugar do texto solto
+            <Link
+              to={`/abrigo/${abrigo.id}#localizacao`}
+              className={styles.local}
+              title={`Ver endereço e mapa: ${abrigo.endereco ?? abrigo.nome}`}
+            >
+              <MapPin size={16} aria-hidden="true" />
+              <span>
+                {abrigo.nome} · {nomeCidade(abrigo.cidade)}
+                <span className="sr-only"> — ver endereço e mapa</span>
+              </span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          <Button
+            to={`/animal/${animal.id}`}
+            variant="secondary"
+            size="sm"
+            data-ver-mais
+            aria-label={`Ver mais sobre ${animal.nome}`}
+          >
             Ver mais <ArrowRight size={14} />
           </Button>
         </div>

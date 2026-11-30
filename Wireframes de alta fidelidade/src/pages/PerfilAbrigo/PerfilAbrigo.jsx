@@ -25,6 +25,7 @@ import { Button } from "../../components/Button/Button";
 import { AnimalCard } from "../../components/AnimalCard/AnimalCard";
 import { SectionTitle } from "../../components/SectionTitle/SectionTitle";
 import { PostList } from "../../components/PostList/PostList";
+import { MapaAbrigos } from "../../components/MapaAbrigos/MapaAbrigos";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { getAbrigoById, getAnimaisPorAbrigo, getPosts, linkTelefone, linkWhatsApp, useDados } from "../../data";
 import { PaginaNaoEncontrada } from "../PaginaNaoEncontrada/PaginaNaoEncontrada";
@@ -155,6 +156,12 @@ export function PerfilAbrigo() {
             <p className={styles.nota}>A doação é feita no site da própria instituição.</p>
           </Panel>
         </div>
+
+        <Panel className={styles.bloco} id="localizacao">
+          <SectionTitle icon={MapPin} title="Onde fica" subtitle={`${abrigo.endereco} · ${abrigo.cidade}`} />
+          <MapaAbrigos abrigos={[abrigo]} ativoId={abrigo.id} compacto />
+          <p className={styles.nota}>Mapa ilustrativo do protótipo.</p>
+        </Panel>
 
         <Panel className={styles.bloco}>
           <SectionTitle
