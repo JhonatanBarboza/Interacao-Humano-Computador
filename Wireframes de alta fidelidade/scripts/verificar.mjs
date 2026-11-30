@@ -584,6 +584,21 @@ await verificar("H30", "falha de gravação mostra erro na página, no post e no
   await q.locator("#post-descricao").fill("D");
   await botao(q, "Publicar", true).click();
   await q.getByText(/Não foi possível salvar: o armazenamento/).waitFor();
+  const c = await tela("/painel/cadastro", { storage: SESSAO });
+  await c.locator("input[type=file]").setInputFiles(foto("mel"));
+  await c.getByText("1/6").waitFor();
+  await c.locator("#nome").fill("Cota");
+  await c.locator("#especie").selectOption("Gato");
+  await c.locator("#porte").selectOption("Pequeno");
+  await c.locator("#idade").fill("2");
+  await c.locator("#idadeUnidade").selectOption("anos");
+  await c.locator("#sexo").selectOption("Macho");
+  await c.locator("#descricao").fill("Descrição de teste com tamanho suficiente para passar na regra de sessenta caracteres.");
+  await quebrar(c);
+  await botao(c, "Salvar animal").click();
+  await c.getByText(/Não foi possível salvar: o armazenamento/).waitFor();
+  assert.match(c.url(), /\/painel\/cadastro$/);
+  assert.equal(await c.getByText("Cota foi cadastrado", { exact: false }).count(), 0);
 });
 
 await verificar("H25 A21", "saúde e convivência visíveis; opcionais destacados; pré-requisitos com rótulo", async () => {
