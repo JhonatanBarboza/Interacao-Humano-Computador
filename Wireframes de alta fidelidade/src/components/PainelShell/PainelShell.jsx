@@ -1,6 +1,7 @@
 import { Navigate, NavLink, useNavigate } from "react-router-dom";
 import { Building2, ExternalLink, Home, LogOut, Newspaper, PawPrint, Plus } from "lucide-react";
 import { getAbrigoById, useDados } from "../../data";
+import { Logo } from "../Logo/Logo";
 import { useSessao } from "../../hooks/useSessao";
 import styles from "./PainelShell.module.css";
 
@@ -30,9 +31,7 @@ export function PainelShell({ children }) {
     <div className={styles.shell}>
       <header className={styles.header}>
         <div className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">
-            <PawPrint size={20} />
-          </span>
+          <Logo />
           <div>
             <strong>Patas que Acolhem</strong>
             <span>Painel da Instituição</span>

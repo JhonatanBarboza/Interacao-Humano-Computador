@@ -18,19 +18,6 @@
   gap: var(--space-3);
 }
 
-.mark {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: var(--color-terracota);
-  color: var(--color-white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-xl);
-  flex-shrink: 0;
-}
-
 .brand h1 {
   font-size: var(--text-lg);
   margin: 0;

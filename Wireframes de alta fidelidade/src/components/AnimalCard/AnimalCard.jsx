@@ -1,4 +1,5 @@
-import { ArrowRight, Cat, Dog, Heart, Mars, MapPin, PawPrint, Venus } from "lucide-react";
+import { ArrowRight, Heart, MapPin } from "lucide-react";
+import { IconePorte, IconeTemperamento, iconeDaEspecie, iconeDoSexo } from "../icones";
 import { getAbrigoById, useDados } from "../../data";
 import { useFavorites } from "../../hooks/useFavorites";
 import { StatusBadge } from "../StatusBadge/StatusBadge";
@@ -6,18 +7,13 @@ import { Chip } from "../Chip/Chip";
 import { Button } from "../Button/Button";
 import styles from "./AnimalCard.module.css";
 
-const ESPECIE_ICON = {
-  Cachorro: Dog,
-  Gato: Cat,
-};
-
 export function AnimalCard({ animal }) {
   const dados = useDados();
   const abrigo = getAbrigoById(dados, animal.abrigoId);
   const { isFavorito, toggleFavorito } = useFavorites();
   const fav = isFavorito(animal.id);
-  const EspecieIcon = ESPECIE_ICON[animal.especie] ?? PawPrint;
-  const SexoIcon = animal.sexo === "Macho" ? Mars : Venus;
+  const EspecieIcon = iconeDaEspecie(animal.especie);
+  const SexoIcon = iconeDoSexo(animal.sexo);
   const foto = animal.fotos?.[0];
 
   return (
@@ -56,11 +52,11 @@ export function AnimalCard({ animal }) {
             <SexoIcon size={12} /> {animal.idade}
           </Chip>
           <Chip>
-            <PawPrint size={12} /> {animal.porte}
+            <IconePorte size={14} aria-hidden="true" /> {animal.porte}
           </Chip>
           {animal.temperamento && (
             <Chip accent>
-              <Heart size={12} fill="currentColor" /> {animal.temperamento}
+              <IconeTemperamento size={14} aria-hidden="true" /> {animal.temperamento}
             </Chip>
           )}
         </div>

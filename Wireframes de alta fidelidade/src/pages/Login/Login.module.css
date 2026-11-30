@@ -21,15 +21,7 @@
   margin-bottom: var(--space-6);
 }
 
-.mark {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: var(--color-terracota);
-  color: var(--color-white);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.brand > span {
   margin-bottom: var(--space-3);
 }
 

@@ -4,16 +4,15 @@ import {
   Baby,
   Calendar,
   ChevronDown,
-  Heart,
   MapPin,
   Newspaper,
-  PawPrint,
   RotateCcw,
-  Ruler,
   Search,
   SlidersHorizontal,
+  VenusAndMars,
   X,
 } from "lucide-react";
+import { IconeEspeciais, IconeEspecie, IconePorte, IconeTemperamento } from "../../components/icones";
 import { PageShell } from "../../components/PageShell/PageShell";
 import { Panel } from "../../components/Panel/Panel";
 import { AnimalGrid } from "../../components/AnimalGrid/AnimalGrid";
@@ -138,7 +137,7 @@ export function Home() {
 
             <div className={styles.filtrosCorpo}>
               <GrupoFiltro
-                icon={PawPrint}
+                icon={IconeEspecie}
                 label="Espécie"
                 opcoes={[
                   { valor: "Cachorro", label: "Cães" },
@@ -147,7 +146,7 @@ export function Home() {
                 valor={f.especie}
                 onChange={(v) => setFiltro("especie", v)}
               />
-              <GrupoFiltro icon={Ruler} label="Porte" opcoes={asOpcoes(PORTES)} valor={f.porte} onChange={(v) => setFiltro("porte", v)} />
+              <GrupoFiltro icon={IconePorte} label="Porte" opcoes={asOpcoes(PORTES)} valor={f.porte} onChange={(v) => setFiltro("porte", v)} />
               <GrupoFiltro
                 icon={Calendar}
                 label="Idade"
@@ -157,7 +156,7 @@ export function Home() {
                 onChange={(v) => setFiltro("idade", v)}
               />
               <GrupoFiltro
-                icon={Heart}
+                icon={IconeTemperamento}
                 label="Temperamento"
                 opcoes={asOpcoes(TEMPERAMENTOS)}
                 valor={f.temperamento}
@@ -206,7 +205,7 @@ export function Home() {
 
               {avancadosAbertos && (
                 <>
-                  <GrupoFiltro icon={PawPrint} label="Sexo" opcoes={asOpcoes(SEXOS)} valor={f.sexo} onChange={(v) => setFiltro("sexo", v)} />
+                  <GrupoFiltro icon={VenusAndMars} label="Sexo" opcoes={asOpcoes(SEXOS)} valor={f.sexo} onChange={(v) => setFiltro("sexo", v)} />
                   <fieldset className={styles.grupo}>
                     <legend className={styles.grupoLabel}>
                       <Baby size={16} aria-hidden="true" /> Compatibilidade
@@ -221,7 +220,7 @@ export function Home() {
                     </div>
                   </fieldset>
                   <GrupoFiltro
-                    icon={Heart}
+                    icon={IconeEspeciais}
                     label="Necessidades especiais"
                     todosLabel="Indiferente"
                     opcoes={[

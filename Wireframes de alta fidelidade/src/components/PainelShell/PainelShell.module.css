@@ -39,17 +39,6 @@
   color: var(--color-text-muted);
 }
 
-.mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--color-terracota);
-  color: var(--color-white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .usuario {
   display: flex;
   align-items: center;

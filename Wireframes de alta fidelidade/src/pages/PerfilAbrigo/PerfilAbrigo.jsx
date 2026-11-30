@@ -10,7 +10,6 @@ import {
   ClipboardList,
   ExternalLink,
   HandCoins,
-  Heart,
   Home,
   Mail,
   MapPin,
@@ -30,6 +29,7 @@ import { PostList } from "../../components/PostList/PostList";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { getAbrigoById, getAnimaisPorAbrigo, getPosts, linkTelefone, linkWhatsApp, useDados } from "../../data";
 import { PaginaNaoEncontrada } from "../PaginaNaoEncontrada/PaginaNaoEncontrada";
+import { IconeAjudar } from "../../components/icones";
 import styles from "./PerfilAbrigo.module.css";
 
 export function PerfilAbrigo() {
@@ -53,7 +53,7 @@ export function PerfilAbrigo() {
 
   const impacto = [
     { valor: abrigo.impacto.resgatados, label: "Animais resgatados", icon: PawPrint },
-    { valor: abrigo.impacto.adocoes, label: "Adoções realizadas", icon: Heart },
+    { valor: abrigo.impacto.adocoes, label: "Adoções realizadas", icon: Home },
     { valor: abrigo.impacto.voluntarios, label: "Voluntários ativos", icon: Users },
   ];
 
@@ -105,7 +105,7 @@ export function PerfilAbrigo() {
           </Panel>
 
           <Panel id="ajudar">
-            <SectionTitle icon={Heart} title="Como ajudar" subtitle="Sua ajuda faz toda a diferença!" />
+            <SectionTitle icon={IconeAjudar} title="Como ajudar" subtitle="Sua ajuda faz toda a diferença!" />
             <ul className={styles.ajudaLista}>
               <li>
                 <span className={styles.ajudaIcon} aria-hidden="true">
@@ -142,7 +142,7 @@ export function PerfilAbrigo() {
             <div className={styles.ajudaAcoes}>
               {abrigo.linkDoacao && (
                 <Button href={abrigo.linkDoacao} target="_blank" rel="noopener noreferrer" block>
-                  <Heart size={16} /> Quero doar <ExternalLink size={14} />
+                  <HandCoins size={16} aria-hidden="true" /> Quero doar <ExternalLink size={14} />
                 </Button>
               )}
               <Button href={linkWhatsApp(abrigo.telefone)} target="_blank" rel="noopener noreferrer" variant="secondary" block>

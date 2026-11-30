@@ -5,10 +5,6 @@
   font-size: var(--text-sm);
 }
 
-.heart {
-  vertical-align: -2px;
-}
-
 .lema {
   margin: 0 0 var(--space-2);
 }

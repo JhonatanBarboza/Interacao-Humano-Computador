@@ -1,5 +1,7 @@
 import { NavLink } from "react-router-dom";
-import { Building2, Heart, Home, PawPrint } from "lucide-react";
+import { Building2, Heart, Home } from "lucide-react";
+import { Logo } from "../Logo/Logo";
+import { IconeAjudar } from "../icones";
 import { useFavorites } from "../../hooks/useFavorites";
 import { Button } from "../Button/Button";
 import styles from "./Header.module.css";
@@ -12,9 +14,7 @@ export function Header() {
   return (
     <header className={styles.header}>
       <NavLink to="/" className={styles.brand}>
-        <span className={styles.mark}>
-          <PawPrint size={22} />
-        </span>
+        <Logo />
         <span>
           <h1>Patas que Acolhem</h1>
           <span className={styles.tagline}>Mais lares. Mais histórias felizes.</span>
@@ -36,7 +36,7 @@ export function Header() {
 
       <div className={styles.actions}>
         <Button to="/abrigos" variant="secondary" size="sm">
-          <Heart size={16} /> Quero Ajudar
+          <IconeAjudar size={16} aria-hidden="true" /> Quero Ajudar
         </Button>
       </div>
     </header>

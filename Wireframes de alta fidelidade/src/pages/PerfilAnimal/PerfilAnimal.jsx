@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import {
+  Activity,
   ArrowRight,
   Baby,
   Building2,
@@ -8,23 +9,18 @@ import {
   Check,
   ClipboardList,
   FileText,
-  Flag,
   Heart,
-  HeartPulse,
   Home,
   Mail,
-  Mars,
   MapPin,
   MessageCircle,
   PawPrint,
   Phone,
   Scissors,
-  Smile,
-  Stethoscope,
   Syringe,
-  Venus,
   X,
 } from "lucide-react";
+import { IconeEspeciais, IconePorte, IconeTemperamento, iconeDaEspecie, iconeDoSexo } from "../../components/icones";
 import { getAbrigoById, getAnimalById, linkTelefone, linkWhatsApp, useDados } from "../../data";
 import { useFavorites } from "../../hooks/useFavorites";
 import { PageShell } from "../../components/PageShell/PageShell";
@@ -51,12 +47,12 @@ export function PerfilAnimal() {
   const fav = isFavorito(animal.id);
   const temVariasFotos = fotos.length > 1;
   const adotado = animal.status === "adotado";
-  const SexoIcon = animal.sexo === "Macho" ? Mars : Venus;
+  const SexoIcon = iconeDoSexo(animal.sexo);
   const requisitos = (abrigo.requisitos ?? "").split("\n").filter((r) => r.trim());
 
   const dadosObjetivos = [
-    { label: "Espécie", value: animal.especie, icon: PawPrint, tone: "terracota" },
-    { label: "Porte", value: animal.porte, icon: Flag, tone: "rosa" },
+    { label: "Espécie", value: animal.especie, icon: iconeDaEspecie(animal.especie), tone: "terracota" },
+    { label: "Porte", value: animal.porte, icon: IconePorte, tone: "rosa" },
     { label: "Idade", value: animal.idade, icon: Calendar, tone: "laranja" },
     { label: "Sexo", value: animal.sexo, icon: SexoIcon, tone: "azul" },
   ];
@@ -151,9 +147,9 @@ export function PerfilAnimal() {
             </Panel>
 
             <Panel>
-              <SectionTitle icon={HeartPulse} title="Saúde e temperamento" />
+              <SectionTitle icon={Activity} title="Saúde e temperamento" />
               <div className={styles.temperamento}>
-                <Smile size={18} aria-hidden="true" />
+                <IconeTemperamento size={18} aria-hidden="true" />
                 <span>
                   Temperamento: <strong>{animal.temperamento || "não informado"}</strong>
                 </span>
@@ -169,7 +165,7 @@ export function PerfilAnimal() {
               </ul>
               {animal.necessidadesEspeciais && (
                 <p className={styles.especiais}>
-                  <Stethoscope size={16} aria-hidden="true" /> Tem necessidades especiais — veja os detalhes em “Sobre mim”.
+                  <IconeEspeciais size={16} aria-hidden="true" /> Tem necessidades especiais — veja os detalhes em “Sobre mim”.
                 </p>
               )}
             </Panel>

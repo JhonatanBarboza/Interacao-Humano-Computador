@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { ArrowLeft, Lock, PawPrint } from "lucide-react";
+import { ArrowLeft, Lock } from "lucide-react";
+import { Logo } from "../../components/Logo/Logo";
 import { Button } from "../../components/Button/Button";
 import { Field } from "../../components/Field/Field";
 import { controlClass } from "../../components/Field/controlClass";
@@ -53,9 +54,7 @@ export function Login() {
     <div className={styles.shell}>
       <main className={styles.card}>
         <div className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">
-            <PawPrint size={24} />
-          </span>
+          <Logo />
           <h1>Painel da Instituição</h1>
           <p>Acesse para gerenciar os animais e a página do seu abrigo.</p>
         </div>

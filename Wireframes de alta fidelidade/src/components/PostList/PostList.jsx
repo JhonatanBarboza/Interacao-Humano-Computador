@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
-import { CalendarHeart, HeartHandshake, Megaphone, PawPrint } from "lucide-react";
+import { CalendarDays, Megaphone, Newspaper, PawPrint } from "lucide-react";
 import { TIPOS_POST, formatarData, getAbrigoById, useDados } from "../../data";
 import styles from "./PostList.module.css";
 
-const TIPO_ICON = { resgate: PawPrint, evento: CalendarHeart, campanha: Megaphone };
+const TIPO_ICON = { resgate: PawPrint, evento: CalendarDays, campanha: Megaphone };
 
 /**
  * Feed cronológico de resgates, campanhas e eventos. Na home mostra de
@@ -18,7 +18,7 @@ export function PostList({ posts, mostrarAbrigo = false, vazio = "Nenhuma public
     <ul className={styles.lista}>
       {posts.map((post) => {
         const data = formatarData(post.data);
-        const Icon = TIPO_ICON[post.tipo] ?? HeartHandshake;
+        const Icon = TIPO_ICON[post.tipo] ?? Newspaper;
         const abrigo = mostrarAbrigo ? getAbrigoById(dados, post.abrigoId) : null;
         return (
           <li key={post.id} className={styles.item}>
