@@ -8,6 +8,9 @@ import { Field } from "../../components/Field/Field";
 import { controlClass } from "../../components/Field/controlClass";
 import { avisar } from "../../hooks/avisos";
 import { salvarAbrigo } from "../../data";
+import { mascararTelefone, telefoneValido } from "../../utils/formatos";
+import { PERDER_ALTERACOES, confirmar } from "../../hooks/confirmar";
+import { useAlteracoesNaoSalvas } from "../../hooks/useAlteracoesNaoSalvas";
 import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./PainelPagina.module.css";
 
@@ -17,7 +20,19 @@ function FormPagina({ abrigo }) {
   useTitulo("Página institucional");
   const [form, setForm] = useState(abrigo);
   const [erros, setErros] = useState({});
+  const [erroSalvar, setErroSalvar] = useState("");
   const alterado = JSON.stringify(form) !== JSON.stringify(abrigo);
+  useAlteracoesNaoSalvas(alterado);
+
+  // H28: descartar devolve o formulário ao estado salvo, inclusive sem erros
+  async function descartar() {
+    if (!(await confirmar(PERDER_ALTERACOES))) return;
+    setForm(abrigo);
+    setErros({});
+    setErroSalvar("");
+    document.querySelector("h1")?.setAttribute("tabindex", "-1");
+    document.querySelector("h1")?.focus();
+  }
 
   function set(campo, valor) {
     setForm((f) => ({ ...f, [campo]: valor }));
@@ -30,8 +45,10 @@ function FormPagina({ abrigo }) {
 
   function handleSubmit(ev) {
     ev.preventDefault();
+    setErroSalvar("");
     const e = {};
     for (const [campo, msg] of Object.entries(OBRIGATORIOS)) if (!String(form[campo] ?? "").trim()) e[campo] = msg;
+    if (!e.telefone && !telefoneValido(form.telefone)) e.telefone = "Telefone incompleto ou inválido. Use DDD + número, como (16) 99999-9999.";
     if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "E-mail inválido.";
     if (form.linkDoacao && !/^https?:\/\//.test(form.linkDoacao)) e.linkDoacao = "O link deve começar com https://";
     setErros(e);
@@ -40,7 +57,11 @@ function FormPagina({ abrigo }) {
       return;
     }
     const normalizado = { ...form, instagram: (form.instagram ?? "").replace(/^@/, "").trim() };
-    salvarAbrigo(normalizado);
+    if (!salvarAbrigo(normalizado)) {
+      setErroSalvar("Não foi possível salvar: o armazenamento do navegador está cheio. Suas alterações continuam no formulário.");
+      avisar({ mensagem: "Falha ao salvar a página institucional.", erro: true });
+      return;
+    }
     setForm(normalizado);
     avisar({ mensagem: "Página institucional atualizada." });
   }
@@ -86,7 +107,16 @@ function FormPagina({ abrigo }) {
         </Field>
         <div className={styles.duas}>
           <Field label="Telefone / WhatsApp" htmlFor="telefone" required error={erros.telefone} hint="Usado no botão “Falar com o abrigo”.">
-            {input("telefone", { type: "tel", placeholder: "(16) 99999-9999" })}
+            <input
+              id="telefone"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              className={controlClass}
+              placeholder="(16) 99999-9999"
+              value={form.telefone ?? ""}
+              onChange={(e) => set("telefone", mascararTelefone(e.target.value))}
+            />
           </Field>
           <Field label="E-mail" htmlFor="email" error={erros.email}>
             {input("email", { type: "email" })}
@@ -119,7 +149,7 @@ function FormPagina({ abrigo }) {
 
       <section className={styles.secao}>
         <h2>Pré-requisitos para adoção</h2>
-        <Field htmlFor="requisitos" hint="Um por linha. Aparecem no perfil de cada animal, antes do botão de contato — assim você recebe menos dúvidas básicas.">
+        <Field label="Lista de pré-requisitos para adoção" htmlFor="requisitos" hint="Um por linha. Aparecem no perfil de cada animal, antes do botão de contato — assim você recebe menos dúvidas básicas.">
           <textarea id="requisitos" className={controlClass} value={form.requisitos ?? ""} onChange={(e) => set("requisitos", e.target.value)} />
         </Field>
       </section>
@@ -139,8 +169,20 @@ function FormPagina({ abrigo }) {
         </div>
       </section>
 
+      {Object.values(erros).some(Boolean) && (
+        <p className={styles.erroSalvar} role="alert">
+          Corrija os campos destacados antes de salvar.
+        </p>
+      )}
+      {erroSalvar && (
+        <p className={styles.erroSalvar} role="alert">
+          {erroSalvar}
+        </p>
+      )}
+
       <div className={styles.rodape}>
-        <Button variant="secondary" onClick={() => setForm(abrigo)} disabled={!alterado}>
+        {alterado && <span className={styles.pendente}>Há alterações não salvas</span>}
+        <Button variant="secondary" onClick={descartar} disabled={!alterado}>
           Descartar alterações
         </Button>
         <Button type="submit" disabled={!alterado}>

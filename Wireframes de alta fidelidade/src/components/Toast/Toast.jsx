@@ -10,7 +10,6 @@ import styles from "./Toast.module.css";
 export function Avisos() {
   const aviso = useAviso();
   const botaoAcao = useRef(null);
-  const veioDe = useRef(null);
 
   useEffect(() => {
     document.body.classList.toggle("com-aviso", !!aviso);
@@ -20,7 +19,8 @@ export function Avisos() {
 
   function encerrar() {
     fecharAviso();
-    const destino = veioDe.current?.isConnected ? veioDe.current : document.querySelector("h1");
+    const origem = aviso?.origem;
+    const destino = origem?.isConnected && !origem.disabled ? origem : document.querySelector("h1");
     if (destino && !destino.hasAttribute("tabindex") && destino.tagName === "H1") destino.setAttribute("tabindex", "-1");
     destino?.focus({ preventScroll: true });
   }
@@ -30,9 +30,6 @@ export function Avisos() {
   return (
     <div
       className={styles.regiao}
-      onFocus={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) veioDe.current = e.relatedTarget;
-      }}
       onKeyDown={(e) => e.key === "Escape" && encerrar()}
     >
       <div role="status" aria-live="polite" aria-atomic="true" className={styles.anuncio}>

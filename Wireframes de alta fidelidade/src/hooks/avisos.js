@@ -14,7 +14,10 @@ function publicar(proximo) {
  * `acao` opcional: { label, onClick } — usado para "Desfazer".
  */
 export function avisar({ mensagem, acao, erro = false }) {
-  publicar({ id: ++serie, mensagem, acao, erro });
+  // quem disparou o aviso recebe o foco de volta quando ele é fechado
+  const ativo = document.activeElement;
+  const origem = ativo && ativo !== document.body ? ativo : (atual?.origem ?? null);
+  publicar({ id: ++serie, mensagem, acao, erro, origem });
 }
 
 export const fecharAviso = () => publicar(null);

@@ -97,6 +97,14 @@ export function Home() {
   const visiveis = extra.busca === busca ? extra.total : (visiveisPorBusca.get(busca) ?? POR_PAGINA);
   const focarCard = useRef(null);
   const lista = useRef(null);
+  const campoBusca = useRef(null);
+
+  // O campo guarda o próprio texto: a URL é atualizada um instante depois, e um campo
+  // controlado por ela perderia letras. Só é reescrito quando a mudança vem de fora.
+  useEffect(() => {
+    const campo = campoBusca.current;
+    if (campo && document.activeElement !== campo && campo.value !== f.q) campo.value = f.q;
+  }, [f.q]);
 
   useEffect(() => {
     guardarBusca(busca ? `?${busca}` : "");
@@ -368,7 +376,8 @@ export function Home() {
                 className={[controlClass, styles.buscaInput].join(" ")}
                 placeholder="Nome ou raça (ex.: Thor, vira-lata)"
                 aria-label="Buscar por nome ou raça"
-                value={f.q}
+                ref={campoBusca}
+                defaultValue={f.q}
                 onChange={(e) => setFiltro("q", e.target.value)}
               />
             </div>

@@ -1,0 +1,14 @@
+.secao {
+  margin-bottom: var(--space-5);
+  overflow-wrap: anywhere;
+}
+
+.secao h2 {
+  font-size: var(--text-lg);
+}
+
+.secao ul {
+  list-style: disc;
+  padding-left: var(--space-5);
+  margin-bottom: var(--space-3);
+}

@@ -1,5 +1,5 @@
 import { Navigate, NavLink, useNavigate } from "react-router-dom";
-import { Building2, Home, LogOut, Newspaper, PawPrint, Plus } from "lucide-react";
+import { Building2, CircleHelp, Home, LogOut, Newspaper, PawPrint, Plus } from "lucide-react";
 import { getAbrigoById, useDados } from "../../data";
 import { Logo } from "../Logo/Logo";
 import { NovaAba } from "../Navegacao/NovaAba";
@@ -13,6 +13,7 @@ const MENU = [
   { to: "/painel/cadastro", label: "Cadastrar animal", icon: Plus },
   { to: "/painel/pagina", label: "Página institucional", icon: Building2 },
   { to: "/painel/posts", label: "Resgates e eventos", icon: Newspaper },
+  { to: "/painel/ajuda", label: "Ajuda", icon: CircleHelp },
 ];
 
 const linkClass = ({ isActive }) => (isActive ? `${styles.menuLink} ${styles.ativo}` : styles.menuLink);
@@ -22,7 +23,7 @@ const linkClass = ({ isActive }) => (isActive ? `${styles.menuLink} ${styles.ati
  * sessão; passa o abrigo logado para a página via render prop.
  */
 export function PainelShell({ children }) {
-  const { abrigoId, sair } = useSessao();
+  const { abrigoId } = useSessao();
   const dados = useDados();
   const navigate = useNavigate();
   const abrigo = abrigoId ? getAbrigoById(dados, abrigoId) : null;
@@ -53,10 +54,8 @@ export function PainelShell({ children }) {
           <button
             type="button"
             className={styles.sair}
-            onClick={() => {
-              sair();
-              navigate("/login");
-            }}
+            // o Login encerra a sessão; antes disso, formulários alterados pedem confirmação
+            onClick={() => navigate("/login", { state: { sair: true } })}
           >
             <LogOut size={15} /> Sair
           </button>

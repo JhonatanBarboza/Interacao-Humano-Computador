@@ -37,3 +37,40 @@
     flex-direction: column-reverse;
   }
 }
+
+.duas > *,
+.tres > * {
+  min-width: 0;
+}
+
+.rodape {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pendente {
+  margin-right: auto;
+  color: var(--color-warning-text);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--text-sm);
+}
+
+.erroSalvar {
+  background: var(--color-error-bg);
+  color: var(--color-accent-text);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (max-width: 640px) {
+  .rodape {
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .pendente {
+    margin: 0;
+    text-align: center;
+  }
+}

@@ -61,6 +61,11 @@ button {
   cursor: pointer;
 }
 
+/* sem isto, botões sem tamanho próprio herdam os 13,33px do navegador (A10) */
+:where(button, input, select, textarea) {
+  font-size: var(--text-base);
+}
+
 .container {
   max-width: var(--max-width);
   margin: 0 auto;

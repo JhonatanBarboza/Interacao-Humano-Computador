@@ -6,20 +6,25 @@ import { Button } from "../../components/Button/Button";
 import { Field } from "../../components/Field/Field";
 import { controlClass } from "../../components/Field/controlClass";
 import { FilterChip } from "../../components/FilterChip/FilterChip";
-import { avisar } from "../../hooks/avisos";
+import { CampoData } from "../../components/CampoData/CampoData";
 import { TIPOS_POST, excluirPost, formatarData, getPosts, salvarPost, useDados } from "../../data";
-import { lerImagemReduzida } from "../../utils/imagem";
+import { FORMATOS_FOTO, MAX_FOTOS_POST, MAX_MB } from "../../data/regras";
+import { processarFotos } from "../../utils/imagem";
+import { brParaIso, isoParaBR } from "../../utils/formatos";
+import { avisar } from "../../hooks/avisos";
+import { PERDER_ALTERACOES, confirmar } from "../../hooks/confirmar";
+import { useAlteracoesNaoSalvas } from "../../hooks/useAlteracoesNaoSalvas";
 import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./PainelPosts.module.css";
 
-const MAX_FOTOS = 4;
-
 function hoje() {
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
 }
 
 const novoPost = () => ({ tipo: "resgate", titulo: "", data: hoje(), descricao: "", fotos: [] });
+/** No formulário a data fica como DD/MM/AAAA; no armazenamento, ISO. */
+const paraFormulario = (post) => ({ ...post, data: isoParaBR(post.data), fotos: post.fotos ?? [] });
 
 function Posts({ abrigo }) {
   useTitulo("Resgates e eventos");
@@ -27,59 +32,87 @@ function Posts({ abrigo }) {
   const posts = getPosts(dados, abrigo.id);
   const inputFotos = useRef(null);
   const formRef = useRef(null);
-  const [form, setForm] = useState(novoPost);
+  const [base, setBase] = useState(novoPost);
+  const [form, setForm] = useState(base);
   const [erros, setErros] = useState({});
+  const [erroSalvar, setErroSalvar] = useState("");
+  const [recusadas, setRecusadas] = useState([]);
   const editando = !!form.id;
+  const alterado = JSON.stringify(form) !== JSON.stringify(base);
+  useAlteracoesNaoSalvas(alterado);
 
   function set(campo, valor) {
     setForm((f) => ({ ...f, [campo]: valor }));
     if (erros[campo]) setErros((e) => ({ ...e, [campo]: undefined }));
   }
 
-  async function adicionarFotos(arquivos) {
-    const novas = [];
-    for (const arq of [...arquivos].slice(0, MAX_FOTOS - form.fotos.length)) {
-      if (!arq.type.startsWith("image/")) continue;
-      try {
-        novas.push(await lerImagemReduzida(arq));
-      } catch {
-        /* imagem ilegível: ignorada */
-      }
-    }
-    setForm((f) => ({ ...f, fotos: [...f.fotos, ...novas] }));
-  }
-
-  function editar(post) {
-    setForm({ ...post, fotos: post.fotos ?? [] });
+  /** Recomeça o formulário a partir de `inicial`, limpando erros e avisos. */
+  function reiniciar(inicial) {
+    setBase(inicial);
+    setForm(inicial);
     setErros({});
-    formRef.current?.scrollIntoView();
+    setErroSalvar("");
+    setRecusadas([]);
   }
 
+  async function trocarFormulario(inicial) {
+    if (alterado && !(await confirmar(PERDER_ALTERACOES))) return false;
+    reiniciar(inicial);
+    return true;
+  }
+
+  async function adicionarFotos(arquivos) {
+    const { novas, recusadas } = await processarFotos(arquivos, MAX_FOTOS_POST - form.fotos.length, MAX_FOTOS_POST);
+    setRecusadas(recusadas);
+    if (novas.length) setForm((f) => ({ ...f, fotos: [...f.fotos, ...novas].slice(0, MAX_FOTOS_POST) }));
+  }
+
+  async function editar(post) {
+    if (!(await trocarFormulario(paraFormulario(post)))) return;
+    formRef.current?.scrollIntoView();
+    document.getElementById("post-titulo")?.focus({ preventScroll: true });
+  }
+
+  // H29: sem janela de confirmação — o "Desfazer" é a única proteção
   function excluir(post) {
-    if (!window.confirm(`Excluir a publicação “${post.titulo}”?`)) return;
-    excluirPost(post.id);
-    if (form.id === post.id) setForm(novoPost());
-    avisar({ mensagem: "Publicação excluída.", acao: { label: "Desfazer", onClick: () => salvarPost(post) } });
+    if (!excluirPost(post.id)) {
+      avisar({ mensagem: `Não foi possível excluir “${post.titulo}”.`, erro: true });
+      return;
+    }
+    if (form.id === post.id) reiniciar(novoPost());
+    avisar({
+      mensagem: `Publicação “${post.titulo}” excluída.`,
+      acao: {
+        label: "Desfazer",
+        onClick: () => {
+          if (!salvarPost(post)) avisar({ mensagem: "Não foi possível restaurar a publicação.", erro: true });
+        },
+      },
+    });
   }
 
   function handleSubmit(ev) {
     ev.preventDefault();
+    setErroSalvar("");
     const e = {};
+    const dataIso = brParaIso(form.data);
     if (!form.titulo.trim()) e.titulo = "Dê um título à publicação.";
     if (!form.data) e.data = "Informe a data.";
+    else if (!dataIso) e.data = "Use uma data válida no formato DD/MM/AAAA.";
     if (!form.descricao.trim()) e.descricao = "Escreva uma descrição.";
     setErros(e);
     if (Object.keys(e).length) {
       document.getElementById(`post-${Object.keys(e)[0]}`)?.focus();
       return;
     }
-    const salvo = salvarPost({ ...form, titulo: form.titulo.trim(), abrigoId: abrigo.id });
+    const salvo = salvarPost({ ...form, data: dataIso, titulo: form.titulo.trim(), abrigoId: abrigo.id });
     if (!salvo) {
-      setErros({ descricao: "Não foi possível salvar: armazenamento do navegador cheio. Remova algumas fotos." });
+      setErroSalvar("Não foi possível salvar: o armazenamento do navegador está cheio. Remova algumas fotos e tente de novo.");
+      avisar({ mensagem: "Falha ao salvar a publicação.", erro: true });
       return;
     }
     avisar({ mensagem: editando ? "Publicação atualizada." : "Publicado! Já aparece no feed da plataforma e na sua página." });
-    setForm(novoPost());
+    reiniciar(novoPost());
   }
 
   return (
@@ -93,19 +126,22 @@ function Posts({ abrigo }) {
         <div className={styles.formTopo}>
           <h2>{editando ? "Editar publicação" : "Nova publicação"}</h2>
           {editando && (
-            <Button variant="ghost" size="sm" onClick={() => setForm(novoPost())}>
+            <Button variant="ghost" size="sm" onClick={() => trocarFormulario(novoPost())}>
               Cancelar edição
             </Button>
           )}
         </div>
 
-        <div className={styles.tipos} role="group" aria-label="Tipo de publicação">
-          {Object.entries(TIPOS_POST).map(([valor, label]) => (
-            <FilterChip key={valor} selected={form.tipo === valor} onClick={() => set("tipo", valor)}>
-              {label}
-            </FilterChip>
-          ))}
-        </div>
+        <fieldset className={styles.tiposGrupo}>
+          <legend>Tipo de publicação</legend>
+          <div className={styles.tipos}>
+            {Object.entries(TIPOS_POST).map(([valor, label]) => (
+              <FilterChip exclusivo key={valor} selected={form.tipo === valor} onClick={() => set("tipo", valor)}>
+                {label}
+              </FilterChip>
+            ))}
+          </div>
+        </fieldset>
 
         <div className={styles.duas}>
           <Field label="Título" htmlFor="post-titulo" required error={erros.titulo}>
@@ -117,8 +153,8 @@ function Posts({ abrigo }) {
               onChange={(e) => set("titulo", e.target.value)}
             />
           </Field>
-          <Field label="Data" htmlFor="post-data" required error={erros.data}>
-            <input id="post-data" type="date" className={controlClass} value={form.data} onChange={(e) => set("data", e.target.value)} />
+          <Field label="Data" htmlFor="post-data" required error={erros.data} hint="Dia/mês/ano">
+            <CampoData id="post-data" className={controlClass} value={form.data} onChange={(v) => set("data", v)} />
           </Field>
         </div>
 
@@ -132,36 +168,67 @@ function Posts({ abrigo }) {
           />
         </Field>
 
-        <div className={styles.fotos}>
-          {form.fotos.map((foto, i) => (
-            <div key={`${i}-${foto.slice(-24)}`} className={styles.thumb}>
-              <img src={foto} alt={`Foto ${i + 1}`} />
-              <button type="button" aria-label={`Remover foto ${i + 1}`} onClick={() => set("fotos", form.fotos.filter((_, j) => j !== i))}>
-                <X size={12} />
-              </button>
-            </div>
-          ))}
-          {form.fotos.length < MAX_FOTOS && (
-            <button type="button" className={styles.addFoto} onClick={() => inputFotos.current?.click()}>
-              <ImagePlus size={20} /> Foto
+        <fieldset className={styles.tiposGrupo}>
+          <legend>
+            Fotos (opcional) <span className={styles.contador}>{form.fotos.length}/{MAX_FOTOS_POST}</span>
+          </legend>
+          <div className={styles.fotos}>
+            {form.fotos.map((foto, i) => (
+              <div key={`${i}-${foto.slice(-24)}`} className={styles.thumb}>
+                <img src={foto} alt={`Foto ${i + 1}`} />
+                <button type="button" aria-label={`Remover foto ${i + 1}`} onClick={() => set("fotos", form.fotos.filter((_, j) => j !== i))}>
+                  <X size={14} aria-hidden="true" />
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              className={styles.addFoto}
+              disabled={form.fotos.length >= MAX_FOTOS_POST}
+              aria-describedby="post-fotos-dica"
+              onClick={() => inputFotos.current?.click()}
+            >
+              <ImagePlus size={20} aria-hidden="true" /> Foto
             </button>
-          )}
-          <input
-            ref={inputFotos}
-            type="file"
-            accept="image/*"
-            multiple
-            hidden
-            onChange={(e) => {
-              adicionarFotos(e.target.files);
-              e.target.value = "";
-            }}
-          />
-        </div>
+            <input
+              ref={inputFotos}
+              type="file"
+              accept={Object.keys(FORMATOS_FOTO).join(",")}
+              multiple
+              hidden
+              onChange={(e) => {
+                adicionarFotos(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </div>
+          <p id="post-fotos-dica" className={styles.dica}>
+            {Object.values(FORMATOS_FOTO).join(", ")} · até {MAX_MB} MB cada · máximo de {MAX_FOTOS_POST} fotos
+            {form.fotos.length >= MAX_FOTOS_POST && " · limite atingido: remova uma para enviar outra"}
+          </p>
+          <div role="alert">
+            {recusadas.length > 0 && (
+              <ul className={styles.recusadas}>
+                {recusadas.map((r, i) => (
+                  <li key={i}>
+                    {r.nome} não foi aceito: {r.motivo}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </fieldset>
+
+        {erroSalvar && (
+          <p className={styles.erroSalvar} role="alert">
+            {erroSalvar}
+          </p>
+        )}
 
         <div className={styles.formRodape}>
+          {alterado && <span className={styles.pendente}>Há alterações não salvas</span>}
           <Button type="submit">
-            <Send size={16} /> {editando ? "Salvar alterações" : "Publicar"}
+            <Send size={16} aria-hidden="true" /> {editando ? "Salvar alterações" : "Publicar"}
           </Button>
         </div>
       </form>
@@ -182,10 +249,10 @@ function Posts({ abrigo }) {
               </div>
               <div className={styles.itemAcoes}>
                 <button type="button" title="Editar" aria-label={`Editar ${post.titulo}`} onClick={() => editar(post)}>
-                  <Pencil size={16} />
+                  <Pencil size={16} aria-hidden="true" />
                 </button>
                 <button type="button" title="Excluir" aria-label={`Excluir ${post.titulo}`} onClick={() => excluir(post)}>
-                  <Trash2 size={16} />
+                  <Trash2 size={16} aria-hidden="true" />
                 </button>
               </div>
             </li>

@@ -13,6 +13,8 @@ import { PainelPosts } from "./pages/PainelPosts/PainelPosts";
 import { PaginaNaoEncontrada } from "./pages/PaginaNaoEncontrada/PaginaNaoEncontrada";
 import { GestorDeRota } from "./components/Navegacao/GestorDeRota";
 import { Avisos } from "./components/Toast/Toast";
+import { Confirmacao } from "./components/Confirmacao/Confirmacao";
+import { PainelAjuda } from "./pages/PainelAjuda/PainelAjuda";
 import { Ajuda } from "./pages/Ajuda/Ajuda";
 import { ComoAjudar } from "./pages/ComoAjudar/ComoAjudar";
 
@@ -37,10 +39,12 @@ function App() {
         <Route path="/painel/animais/:id/editar" element={<PainelCadastro />} />
         <Route path="/painel/pagina" element={<PainelPagina />} />
         <Route path="/painel/posts" element={<PainelPosts />} />
+        <Route path="/painel/ajuda" element={<PainelAjuda />} />
 
         <Route path="*" element={<PaginaNaoEncontrada />} />
       </Routes>
       <Avisos />
+      <Confirmacao />
       <GestorDeRota />
     </>
   );
