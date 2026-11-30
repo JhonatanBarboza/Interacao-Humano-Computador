@@ -1,0 +1,42 @@
+{
+  "versao": "13.6.0",
+  "resultados": {
+    "inicio": {
+      "nota": 94,
+      "reprovadas": [
+        "color-contrast",
+        "heading-order"
+      ]
+    },
+    "animal": {
+      "nota": 96,
+      "reprovadas": [
+        "color-contrast"
+      ]
+    },
+    "abrigos": {
+      "nota": 96,
+      "reprovadas": [
+        "color-contrast"
+      ]
+    },
+    "abrigo": {
+      "nota": 95,
+      "reprovadas": [
+        "color-contrast"
+      ]
+    },
+    "favoritos-vazio": {
+      "nota": 94,
+      "reprovadas": [
+        "color-contrast"
+      ]
+    },
+    "login": {
+      "nota": 95,
+      "reprovadas": [
+        "color-contrast"
+      ]
+    }
+  }
+}

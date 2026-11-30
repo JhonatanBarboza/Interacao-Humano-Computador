@@ -1,0 +1,47 @@
+{
+  "larguraDaPaginaEm320": {
+    "inicio": 320,
+    "animal": 328,
+    "animal-varias-fotos": 328,
+    "abrigos": 320,
+    "abrigo": 320,
+    "favoritos-vazio": 320,
+    "favoritos-cheio": 320,
+    "login": 320,
+    "nao-encontrada": 320,
+    "painel": 320,
+    "painel-animais": 320,
+    "painel-cadastro": 320,
+    "painel-editar": 320,
+    "painel-pagina": 320,
+    "painel-posts": 320,
+    "inicio-filtros-aplicados": 320,
+    "inicio-sem-resultados": 320,
+    "inicio-cidade-e-raio": 320,
+    "inicio-busca-raca": 320,
+    "inicio-filtros-rolagem": 320,
+    "inicio-filtros-abertos": 320,
+    "animal-em-processo": 326,
+    "animal-adotado": 326,
+    "animal-foto-ampliada": 328,
+    "favorito-aviso": 320,
+    "publicacao-detalhes": 320,
+    "login-erros": 320,
+    "login-senha-incorreta": 320,
+    "painel-cadastro-erros": 320,
+    "painel-cadastro-idade-semanas": 320,
+    "painel-pagina-erros": 320,
+    "painel-posts-erros": 320,
+    "painel-aviso-status": 320,
+    "painel-dialogo-excluir": 320,
+    "painel-dialogo-descartar": 320
+  },
+  "dialogosNativos": [
+    "painel-dialogo-excluir (1280px): Excluir o cadastro de Thor? Ele deixará de aparecer na plataforma.",
+    "painel-dialogo-excluir (320px): Excluir o cadastro de Thor? Ele deixará de aparecer na plataforma."
+  ],
+  "estadosSemInteracao": [
+    "publicacao-detalhes (1280px): locator.click: Timeout 3000ms exceeded.",
+    "publicacao-detalhes (320px): locator.click: Timeout 3000ms exceeded."
+  ]
+}

@@ -1,0 +1,394 @@
+{
+  "versao": "4.14.1",
+  "telasAvaliadas": 15,
+  "totais": {
+    "violacoes": {
+      "color-contrast": 116,
+      "target-size": 3,
+      "label": 1
+    },
+    "boasPraticas": {
+      "heading-order": 1,
+      "page-has-heading-one": 6
+    }
+  },
+  "telas": {
+    "inicio": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 28,
+          "alvos": [
+            "._active_rph0z_139",
+            "article:nth-child(1) > ._photo_np8p0_31 > ._statusOverlay_np8p0_63 > ._success_1aggg_35._badge_1aggg_1",
+            "article:nth-child(1) > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "article:nth-child(2) > ._photo_np8p0_31 > ._statusOverlay_np8p0_63 > ._success_1aggg_35._badge_1aggg_1",
+            "article:nth-child(2) > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "article:nth-child(3) > ._photo_np8p0_31 > ._statusOverlay_np8p0_63 > ._success_1aggg_35._badge_1aggg_1",
+            "article:nth-child(3) > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "._warning_1aggg_43",
+            "article:nth-child(4) > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "article:nth-child(5) > ._photo_np8p0_31 > ._statusOverlay_np8p0_63 > ._success_1aggg_35._badge_1aggg_1",
+            "article:nth-child(5) > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "article:nth-child(6) > ._photo_np8p0_31 > ._statusOverlay_np8p0_63 > ._success_1aggg_35._badge_1aggg_1",
+            "article:nth-child(6) > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "article:nth-child(7) > ._photo_np8p0_31 > ._statusOverlay_np8p0_63 > ._success_1aggg_35._badge_1aggg_1",
+            "article:nth-child(7) > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "article:nth-child(8) > ._photo_np8p0_31 > ._statusOverlay_np8p0_63 > ._success_1aggg_35._badge_1aggg_1",
+            "article:nth-child(8) > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "li:nth-child(1) > ._corpo_x7949_117 > ._meta_x7949_125 > ._abrigo_x7949_175[href$=\"esperanca\"]",
+            "li:nth-child(1) > ._corpo_x7949_117 > ._descricao_x7949_197",
+            "li:nth-child(2) > ._corpo_x7949_117 > ._meta_x7949_125 > ._abrigo_x7949_175[href$=\"esperanca\"]",
+            "li:nth-child(2) > ._corpo_x7949_117 > ._descricao_x7949_197",
+            "._campanha_x7949_167",
+            "a[href$=\"patasunidas\"]",
+            "li:nth-child(3) > ._corpo_x7949_117 > ._descricao_x7949_197",
+            "a[href$=\"larbichanos\"]",
+            "li:nth-child(4) > ._corpo_x7949_117 > ._descricao_x7949_197",
+            "._lema_mffjl_23",
+            "._instituicao_mffjl_31"
+          ]
+        }
+      ],
+      "boasPraticas": []
+    },
+    "animal": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 15,
+          "alvos": [
+            "._badgeAdocao_m3f3w_75 > ._badge_1aggg_1._success_1aggg_35",
+            "._panel_1hkev_1:nth-child(1) > ._badge_1aggg_1._success_1aggg_35",
+            "._dadoItem_m3f3w_311:nth-child(1) > div > ._dadoLabel_m3f3w_387",
+            "._dadoItem_m3f3w_311:nth-child(2) > div > ._dadoLabel_m3f3w_387",
+            "._dadoItem_m3f3w_311:nth-child(3) > div > ._dadoLabel_m3f3w_387",
+            "._dadoItem_m3f3w_311:nth-child(4) > div > ._dadoLabel_m3f3w_387",
+            "._temperamento_m3f3w_639 > span",
+            "span > strong",
+            "._saudeOk_m3f3w_701:nth-child(1) > span",
+            "._saudeOk_m3f3w_701:nth-child(2) > span",
+            "._saudeOk_m3f3w_701:nth-child(3) > span",
+            "._saudeOk_m3f3w_701:nth-child(4) > span",
+            "._outrosContatos_m3f3w_813",
+            "._lema_mffjl_23",
+            "._instituicao_mffjl_31"
+          ]
+        }
+      ],
+      "boasPraticas": []
+    },
+    "animal-varias-fotos": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 16,
+          "alvos": [
+            "._badgeAdocao_m3f3w_75 > ._badge_1aggg_1._success_1aggg_35",
+            "._panel_1hkev_1:nth-child(1) > ._badge_1aggg_1._success_1aggg_35",
+            "._dadoItem_m3f3w_311:nth-child(1) > div > ._dadoLabel_m3f3w_387",
+            "._dadoItem_m3f3w_311:nth-child(2) > div > ._dadoLabel_m3f3w_387",
+            "._dadoItem_m3f3w_311:nth-child(3) > div > ._dadoLabel_m3f3w_387",
+            "._dadoItem_m3f3w_311:nth-child(4) > div > ._dadoLabel_m3f3w_387",
+            "._temperamento_m3f3w_639 > span",
+            "span > strong",
+            "._saudeOk_m3f3w_701:nth-child(1) > span",
+            "._saudeOk_m3f3w_701:nth-child(2) > span",
+            "._saudeNao_m3f3w_711:nth-child(3) > span",
+            "._saudeNao_m3f3w_711:nth-child(4) > span",
+            "._especiais_m3f3w_721",
+            "._outrosContatos_m3f3w_813",
+            "._lema_mffjl_23",
+            "._instituicao_mffjl_31"
+          ]
+        },
+        {
+          "regra": "target-size",
+          "impacto": "serious",
+          "ocorrencias": 3,
+          "alvos": [
+            "._dotActive_m3f3w_225",
+            "button[aria-label=\"Ver foto 2\"]",
+            "button[aria-label=\"Ver foto 3\"]"
+          ]
+        }
+      ],
+      "boasPraticas": []
+    },
+    "abrigos": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 3,
+          "alvos": [
+            "._active_rph0z_139",
+            "._lema_mffjl_23",
+            "._instituicao_mffjl_31"
+          ]
+        }
+      ],
+      "boasPraticas": []
+    },
+    "abrigo": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 15,
+          "alvos": [
+            "._slide_ixayr_297:nth-child(1) > article > ._photo_np8p0_31 > ._statusOverlay_np8p0_63 > ._badge_1aggg_1._success_1aggg_35",
+            "._slide_ixayr_297:nth-child(1) > article > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "._slide_ixayr_297:nth-child(2) > article > ._photo_np8p0_31 > ._statusOverlay_np8p0_63 > ._badge_1aggg_1._success_1aggg_35",
+            "._slide_ixayr_297:nth-child(2) > article > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "._slide_ixayr_297:nth-child(3) > article > ._photo_np8p0_31 > ._statusOverlay_np8p0_63 > ._badge_1aggg_1._success_1aggg_35",
+            "._slide_ixayr_297:nth-child(3) > article > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "._slide_ixayr_297:nth-child(4) > article > ._photo_np8p0_31 > ._statusOverlay_np8p0_63 > ._badge_1aggg_1._success_1aggg_35",
+            "._slide_ixayr_297:nth-child(4) > article > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "._item_x7949_13:nth-child(1) > ._corpo_x7949_117 > ._descricao_x7949_197",
+            "._item_x7949_13:nth-child(2) > ._corpo_x7949_117 > ._descricao_x7949_197",
+            "._impactoBox_ixayr_471:nth-child(1) > span",
+            "._impactoBox_ixayr_471:nth-child(2) > span",
+            "._impactoBox_ixayr_471:nth-child(3) > span",
+            "._lema_mffjl_23",
+            "._instituicao_mffjl_31"
+          ]
+        }
+      ],
+      "boasPraticas": []
+    },
+    "favoritos-vazio": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 3,
+          "alvos": [
+            "._active_rph0z_139",
+            "._lema_mffjl_23",
+            "._instituicao_mffjl_31"
+          ]
+        }
+      ],
+      "boasPraticas": []
+    },
+    "favoritos-cheio": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 9,
+          "alvos": [
+            "._active_rph0z_139",
+            "article:nth-child(1) > ._photo_np8p0_31 > ._statusOverlay_np8p0_63 > ._success_1aggg_35._badge_1aggg_1",
+            "article:nth-child(1) > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "article:nth-child(2) > ._photo_np8p0_31 > ._statusOverlay_np8p0_63 > ._success_1aggg_35._badge_1aggg_1",
+            "article:nth-child(2) > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "._warning_1aggg_43",
+            "article:nth-child(3) > ._body_np8p0_143 > ._meta_np8p0_169 > ._accent_hdsj4_25._chip_hdsj4_1",
+            "._lema_mffjl_23",
+            "._instituicao_mffjl_31"
+          ]
+        }
+      ],
+      "boasPraticas": []
+    },
+    "login": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 1,
+          "alvos": [
+            "._demo_5k0tx_135 > span"
+          ]
+        }
+      ],
+      "boasPraticas": []
+    },
+    "nao-encontrada": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 2,
+          "alvos": [
+            "._lema_mffjl_23",
+            "._instituicao_mffjl_31"
+          ]
+        }
+      ],
+      "boasPraticas": [
+        {
+          "regra": "heading-order",
+          "impacto": "moderate",
+          "ocorrencias": 1,
+          "alvos": [
+            "h3"
+          ]
+        }
+      ]
+    },
+    "painel": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 6,
+          "alvos": [
+            "._ativo_lbnnc_281",
+            "._stat_1jjcx_103:nth-child(1) > span",
+            "._stat_1jjcx_103:nth-child(2) > span",
+            "._stat_1jjcx_103:nth-child(3) > span",
+            "._stat_1jjcx_103:nth-child(4) > span",
+            "._tudoCerto_1jjcx_223"
+          ]
+        }
+      ],
+      "boasPraticas": [
+        {
+          "regra": "page-has-heading-one",
+          "impacto": "moderate",
+          "ocorrencias": 1,
+          "alvos": [
+            "html"
+          ]
+        }
+      ]
+    },
+    "painel-animais": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 5,
+          "alvos": [
+            "._ativo_lbnnc_281",
+            "div[aria-label=\"Status de Thor\"] > ._status-disponivel_167kn_221._statusAtivo_167kn_221._statusBtn_167kn_191",
+            "div[aria-label=\"Status de Luna\"] > ._status-disponivel_167kn_221._statusAtivo_167kn_221._statusBtn_167kn_191",
+            "div[aria-label=\"Status de Mel\"] > ._status-disponivel_167kn_221._statusAtivo_167kn_221._statusBtn_167kn_191",
+            "div[aria-label=\"Status de Gaia\"] > ._status-disponivel_167kn_221._statusAtivo_167kn_221._statusBtn_167kn_191"
+          ]
+        }
+      ],
+      "boasPraticas": [
+        {
+          "regra": "page-has-heading-one",
+          "impacto": "moderate",
+          "ocorrencias": 1,
+          "alvos": [
+            "html"
+          ]
+        }
+      ]
+    },
+    "painel-cadastro": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 4,
+          "alvos": [
+            "._ativo_lbnnc_281",
+            "._fotoVazia_avbg5_71 > strong",
+            "._fotoVazia_avbg5_71 > span",
+            "._st-disponivel_avbg5_405"
+          ]
+        }
+      ],
+      "boasPraticas": [
+        {
+          "regra": "page-has-heading-one",
+          "impacto": "moderate",
+          "ocorrencias": 1,
+          "alvos": [
+            "html"
+          ]
+        }
+      ]
+    },
+    "painel-editar": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 2,
+          "alvos": [
+            "._ativo_lbnnc_281",
+            "._st-disponivel_avbg5_405"
+          ]
+        }
+      ],
+      "boasPraticas": [
+        {
+          "regra": "page-has-heading-one",
+          "impacto": "moderate",
+          "ocorrencias": 1,
+          "alvos": [
+            "html"
+          ]
+        }
+      ]
+    },
+    "painel-pagina": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 1,
+          "alvos": [
+            "._ativo_lbnnc_281"
+          ]
+        },
+        {
+          "regra": "label",
+          "impacto": "critical",
+          "ocorrencias": 1,
+          "alvos": [
+            "#requisitos"
+          ]
+        }
+      ],
+      "boasPraticas": [
+        {
+          "regra": "page-has-heading-one",
+          "impacto": "moderate",
+          "ocorrencias": 1,
+          "alvos": [
+            "html"
+          ]
+        }
+      ]
+    },
+    "painel-posts": {
+      "violacoes": [
+        {
+          "regra": "color-contrast",
+          "impacto": "serious",
+          "ocorrencias": 6,
+          "alvos": [
+            "._ativo_lbnnc_281",
+            "._addFoto_9pjm2_135",
+            "li:nth-child(1) > ._itemInfo_9pjm2_237 > ._itemMeta_9pjm2_261",
+            "li:nth-child(1) > ._itemInfo_9pjm2_237 > p",
+            "li:nth-child(2) > ._itemInfo_9pjm2_237 > ._itemMeta_9pjm2_261",
+            "li:nth-child(2) > ._itemInfo_9pjm2_237 > p"
+          ]
+        }
+      ],
+      "boasPraticas": [
+        {
+          "regra": "page-has-heading-one",
+          "impacto": "moderate",
+          "ocorrencias": 1,
+          "alvos": [
+            "html"
+          ]
+        }
+      ]
+    }
+  }
+}
