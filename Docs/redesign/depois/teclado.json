@@ -1,0 +1,32 @@
+{
+  "buscar e abrir um animal": {
+    "ok": true,
+    "passos": [
+      "busca alcançada em 1 Tab após o atalho",
+      "perfil aberto com o foco no título",
+      "voltar mantém a busca"
+    ]
+  },
+  "favoritar e desfazer": {
+    "ok": true,
+    "passos": [
+      "aviso ao favoritar",
+      "Desfazer alcançado por Tab, restaura o favorito e devolve o foco ao botão"
+    ]
+  },
+  "ampliar foto": {
+    "ok": true,
+    "passos": [
+      "setas trocam a foto",
+      "foco preso no diálogo",
+      "Esc fecha e o foco volta ao botão de origem"
+    ]
+  },
+  "cadastrar um animal": {
+    "ok": true,
+    "passos": [
+      "foto enviada pelo teclado",
+      "animal salvo e aviso exibido"
+    ]
+  }
+}

@@ -46,7 +46,7 @@ const ESTADOS = [
     rota: "/login",
     acao: async (p) => {
       await p.locator("#email").fill("contato@abrigoesperanca.org.br");
-      await p.locator("#senha").fill("errada");
+      await p.locator("#senha").fill("errada123");
       await clicar(p, /Entrar no painel/);
     },
   },

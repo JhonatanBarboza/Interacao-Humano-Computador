@@ -1,0 +1,260 @@
+[
+  {
+    "ids": "A10 H37",
+    "descricao": "nenhum texto visível abaixo de 14px e corpo em 16px (todas as rotas)",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "A8 A9 A7",
+    "descricao": "borda dos controles, opção de status ativa e ícone do logotipo no painel",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "A13 A14 H7",
+    "descricao": "coração só em favoritos e régua no porte; favicon responde",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "A16",
+    "descricao": "atalho leva o teclado aos resultados",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "A17",
+    "descricao": "rota nova: topo + foco no título; filtro não move; voltar restaura a rolagem",
+    "ok": true,
+    "obs": "rolagem restaurada (1736px → 1736px)"
+  },
+  {
+    "ids": "A18 A19",
+    "descricao": "título de aba próprio e exatamente um h1 em cada rota",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "A25 H12",
+    "descricao": "links de nova aba avisam; WhatsApp leva o nome do animal",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "A26",
+    "descricao": "com movimento reduzido não há rolagem suave",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "U1",
+    "descricao": "painel de filtros fixo tem rolagem própria e o último controle é alcançável",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "U2 A15",
+    "descricao": "SRD, vira-lata e sem raça definida equivalem; há filtro de raça e raça no card",
+    "ok": true,
+    "obs": "sinônimos: 7 animais encontrados"
+  },
+  {
+    "ids": "U4",
+    "descricao": "introdução acima da busca e primeiro animal visível na primeira tela",
+    "ok": true,
+    "obs": "1280px: card a 310px; 320px: card a 556px"
+  },
+  {
+    "ids": "H5 H4",
+    "descricao": "seleção múltipla na URL, ordenar por proximidade, etiquetas e contador no celular",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H6",
+    "descricao": "faixas com idades na tela e coerentes com faixaEtaria",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H3 H35",
+    "descricao": "conflito cidade × raio é explicado e a distância é 'aproximada'",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H38 H39",
+    "descricao": "sem resultados: filtros ativos, sugestão e um único 'Limpar filtros'",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H2",
+    "descricao": "12 por vez com 'Carregar mais'; foco no 13º; voltar mantém quantos havia",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H1 H31 H36 A12",
+    "descricao": "card 4:3, sexo por extenso e atalho para o endereço do abrigo",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H32 H33",
+    "descricao": "datas DD/MM/AAAA e 'Ver detalhes' abre diálogo que fecha com Esc",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H8 A24",
+    "descricao": "quadro da galeria do mesmo tamanho entre animais e fotos, imagem preenchendo",
+    "ok": true,
+    "obs": "660x660 img 660x660"
+  },
+  {
+    "ids": "H9 A23",
+    "descricao": "pontos com 24px ou mais; clique amplia e as setas trocam",
+    "ok": true,
+    "obs": "ponto 28×28px"
+  },
+  {
+    "ids": "H10",
+    "descricao": "um selo de status e um botão de favoritar no perfil",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H11",
+    "descricao": "Voltar, trilha e 'Início' mantêm os filtros",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H13",
+    "descricao": "pino por foco e toque; Esc e clique fora fecham; adotados são links",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H34",
+    "descricao": "nomes visíveis no mapa sem sobreposição em 320 e 1280px",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H14 H15",
+    "descricao": "setas só quando há rolagem, cards centralizados e blocos empilhados",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H16 A22",
+    "descricao": "aviso ao favoritar/remover, Desfazer restaura a posição e o aviso não some",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H40 H17 H19",
+    "descricao": "favoritos vazio com sugestões; Quero Ajudar; ajuda e suporte no rodapé",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H20 H21",
+    "descricao": "senha demo1234, 'Senha incorreta', recuperação, mostrar senha e acesso das ONGs",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H22 A20",
+    "descricao": "mínimo de 1 foto e 60 caracteres; erros ligados aos campos",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H22",
+    "descricao": "cadastro antigo incompleto: motivo na lista, na edição (com atalho) e filtro",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H23",
+    "descricao": "idade com número e unidade, faixa na tela e migração do texto antigo",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H24 H30",
+    "descricao": "miniatura só visualiza; principal por botão; contador e recusados com motivo",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H30",
+    "descricao": "falha de gravação mostra erro na página, no post e no cadastro (sem 'sucesso' falso)",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H25 A21",
+    "descricao": "saúde e convivência visíveis; opcionais destacados; pré-requisitos com rótulo",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H26",
+    "descricao": "telefone com máscara e validação",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H27",
+    "descricao": "confirma antes de sair pelo menu, por 'Sair' e ao fechar a aba",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H28",
+    "descricao": "descartar restaura o formulário e limpa os erros",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H29",
+    "descricao": "excluir não abre confirmação e pode ser desfeito; sem janelas nativas",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H32",
+    "descricao": "data em DD/MM/AAAA mesmo com navegador em inglês, com validação",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "H19",
+    "descricao": "Ajuda no menu do painel",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "Regra 5",
+    "descricao": "dados antigos, incompletos ou corrompidos no localStorage não quebram o site",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "A24",
+    "descricao": "sem rolagem horizontal em 320px em todas as rotas",
+    "ok": true,
+    "obs": ""
+  },
+  {
+    "ids": "A1-A6 A21",
+    "descricao": "axe (WCAG A e AA) também em estados abertos: diálogos, erros, avisos e filtros",
+    "ok": true,
+    "obs": "10 estados sem violações"
+  }
+]

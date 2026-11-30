@@ -1,0 +1,82 @@
+{
+  "versao": "4.14.1",
+  "telasAvaliadas": 18,
+  "totais": {
+    "violacoes": {},
+    "boasPraticas": {}
+  },
+  "telas": {
+    "inicio": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "animal": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "animal-varias-fotos": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "abrigos": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "abrigo": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "favoritos-vazio": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "favoritos-cheio": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "login": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "nao-encontrada": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "painel": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "painel-animais": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "painel-cadastro": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "painel-editar": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "painel-pagina": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "painel-posts": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "como-ajudar": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "ajuda": {
+      "violacoes": [],
+      "boasPraticas": []
+    },
+    "painel-ajuda": {
+      "violacoes": [],
+      "boasPraticas": []
+    }
+  }
+}

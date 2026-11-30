@@ -1,0 +1,37 @@
+{
+  "versao": "13.6.0",
+  "resultados": {
+    "inicio": {
+      "nota": 100,
+      "reprovadas": []
+    },
+    "animal": {
+      "nota": 100,
+      "reprovadas": []
+    },
+    "abrigos": {
+      "nota": 100,
+      "reprovadas": []
+    },
+    "abrigo": {
+      "nota": 100,
+      "reprovadas": []
+    },
+    "favoritos-vazio": {
+      "nota": 100,
+      "reprovadas": []
+    },
+    "login": {
+      "nota": 100,
+      "reprovadas": []
+    },
+    "como-ajudar": {
+      "nota": 100,
+      "reprovadas": []
+    },
+    "ajuda": {
+      "nota": 100,
+      "reprovadas": []
+    }
+  }
+}
