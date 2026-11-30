@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, ImagePlus, Save, Star, X } from "lucide-react";
+import { ArrowLeft, ImagePlus, Save, Star, Trash2, TriangleAlert } from "lucide-react";
 import { PainelShell } from "../../components/PainelShell/PainelShell";
 import { PainelCabecalho } from "../../components/PainelShell/PainelCabecalho";
 import { Button } from "../../components/Button/Button";
@@ -14,25 +14,36 @@ import {
   SEXOS,
   STATUS_LABEL,
   TEMPERAMENTOS,
+  UNIDADES_IDADE,
   faixaEtaria,
   getAnimalById,
   salvarAnimal,
+  separarIdade,
+  textoDaIdade,
   useDados,
 } from "../../data";
-import { lerImagemReduzida } from "../../utils/imagem";
-import { useTitulo } from "../../hooks/useTitulo";
+import {
+  FORMATOS_FOTO,
+  MAX_DESCRICAO,
+  MAX_FOTOS_ANIMAL,
+  MAX_MB,
+  MIN_DESCRICAO,
+  MIN_FOTOS,
+  pendencias,
+} from "../../data/regras";
+import { processarFotos } from "../../utils/imagem";
 import { avisar } from "../../hooks/avisos";
+import { useAlteracoesNaoSalvas } from "../../hooks/useAlteracoesNaoSalvas";
+import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./PainelCadastro.module.css";
-
-const MAX_FOTOS = 6;
-const MAX_MB = 5;
-const MAX_DESCRICAO = 1000;
 
 const VAZIO = {
   nome: "",
   especie: "",
   porte: "",
   idade: "",
+  idadeValor: "",
+  idadeUnidade: "",
   sexo: "",
   descricao: "",
   status: "disponivel",
@@ -46,15 +57,34 @@ const VAZIO = {
   necessidadesEspeciais: false,
 };
 
+function valoresIniciais(animal) {
+  if (!animal) return VAZIO;
+  const partes = animal.idadeUnidade ? null : separarIdade(animal.idade);
+  return {
+    ...VAZIO,
+    ...animal,
+    fotos: animal.fotos ?? [],
+    idadeValor: String(animal.idadeValor ?? partes?.valor ?? ""),
+    idadeUnidade: animal.idadeUnidade ?? partes?.unidade ?? "",
+  };
+}
+
 function validar(form) {
   const e = {};
+  // a ordem das chaves segue a ordem da tela: o foco vai para o primeiro erro
+  const faltas = Object.fromEntries(pendencias(form).map((p) => [p.campo, p.texto]));
+  if (faltas.fotos) e.fotos = `Adicione pelo menos ${MIN_FOTOS} foto.`;
   if (!form.nome.trim()) e.nome = "Dê um nome ao animal.";
   if (!form.especie) e.especie = "Escolha a espécie.";
   if (!form.porte) e.porte = "Escolha o porte.";
-  if (!form.idade.trim()) e.idade = "Informe a idade aproximada.";
-  else if (!faixaEtaria(form.idade)) e.idade = "Use um número, por exemplo: “8 meses” ou “2 anos”.";
+  if (!/^\d+$/.test(String(form.idadeValor).trim()) || Number(form.idadeValor) < 1)
+    e.idade = "Informe a idade em número inteiro, a partir de 1.";
+  if (!form.idadeUnidade) e.idadeUnidade = "Escolha a unidade da idade.";
   if (!form.sexo) e.sexo = "Escolha o sexo.";
-  if (!form.descricao.trim()) e.descricao = "Escreva uma descrição — é ela que aproxima o adotante.";
+  if (faltas.descricao) {
+    const faltam = MIN_DESCRICAO - form.descricao.trim().length;
+    e.descricao = `A descrição precisa de pelo menos ${MIN_DESCRICAO} caracteres (faltam ${faltam}).`;
+  }
   return e;
 }
 
@@ -65,85 +95,90 @@ function gerarResumo(descricao) {
   return frase.trim();
 }
 
+function irParaCampo(id) {
+  const campo = document.getElementById(id);
+  campo?.focus();
+  campo?.scrollIntoView({ block: "center" });
+}
+
 function Formulario({ abrigo, animal }) {
   useTitulo(animal ? `Editar ${animal.nome}` : "Cadastrar animal");
   const navigate = useNavigate();
   const inputFotos = useRef(null);
-  const inicial = animal ? { ...VAZIO, ...animal } : VAZIO;
+  const inicial = useMemo(() => valoresIniciais(animal), [animal]);
   const [form, setForm] = useState(inicial);
   const [erros, setErros] = useState({});
-  const [erroFoto, setErroFoto] = useState("");
+  const [recusadas, setRecusadas] = useState([]);
   const [erroSalvar, setErroSalvar] = useState("");
+  const [vista, setVista] = useState(0);
   const editando = !!animal;
   const alterado = JSON.stringify(form) !== JSON.stringify(inicial);
-  const faixa = faixaEtaria(form.idade);
+  const { liberar } = useAlteracoesNaoSalvas(alterado);
+  const idade = textoDaIdade(form.idadeValor, form.idadeUnidade);
+  const faixa = FAIXAS_ETARIAS.find((x) => x.valor === faixaEtaria(idade));
+  const idadeAntigaIlegivel = editando && animal.idade && !separarIdade(animal.idade) && !animal.idadeUnidade;
+  const faltasSalvas = editando ? pendencias(animal) : [];
+  const indiceVista = Math.min(vista, Math.max(form.fotos.length - 1, 0));
+  const cheio = form.fotos.length >= MAX_FOTOS_ANIMAL;
 
   function set(campo, valor) {
     setForm((f) => ({ ...f, [campo]: valor }));
-    if (erros[campo]) setErros((e) => ({ ...e, [campo]: undefined }));
+    const chave = campo === "idadeValor" ? "idade" : campo;
+    if (erros[chave]) setErros((e) => ({ ...e, [chave]: undefined }));
   }
 
   async function adicionarFotos(arquivos) {
-    setErroFoto("");
-    const lista = [...arquivos];
-    const vagas = MAX_FOTOS - form.fotos.length;
-    if (lista.length > vagas) setErroFoto(`Você pode enviar no máximo ${MAX_FOTOS} fotos por animal.`);
-    const novas = [];
-    for (const arq of lista.slice(0, vagas)) {
-      if (!arq.type.startsWith("image/")) {
-        setErroFoto(`“${arq.name}” não é uma imagem.`);
-        continue;
-      }
-      if (arq.size > MAX_MB * 1024 * 1024) {
-        setErroFoto(`“${arq.name}” passa de ${MAX_MB} MB.`);
-        continue;
-      }
-      try {
-        novas.push(await lerImagemReduzida(arq));
-      } catch {
-        setErroFoto(`Não foi possível ler “${arq.name}”.`);
-      }
-    }
-    setForm((f) => ({ ...f, fotos: [...f.fotos, ...novas] }));
+    const { novas, recusadas } = await processarFotos(arquivos, MAX_FOTOS_ANIMAL - form.fotos.length, MAX_FOTOS_ANIMAL);
+    setRecusadas(recusadas);
+    if (!novas.length) return;
+    setForm((f) => ({ ...f, fotos: [...f.fotos, ...novas].slice(0, MAX_FOTOS_ANIMAL) }));
+    setErros((e) => ({ ...e, fotos: undefined }));
   }
 
   function removerFoto(i) {
-    setForm((f) => ({ ...f, fotos: f.fotos.filter((_, j) => j !== i) }));
+    set("fotos", form.fotos.filter((_, j) => j !== i));
+    setVista(0);
   }
 
-  function tornarPrincipal(i) {
-    setForm((f) => ({ ...f, fotos: [f.fotos[i], ...f.fotos.filter((_, j) => j !== i)] }));
-  }
-
-  function cancelar() {
-    if (alterado && !window.confirm("Descartar as alterações feitas neste cadastro?")) return;
-    navigate("/painel/animais");
+  function definirPrincipal(i) {
+    set("fotos", [form.fotos[i], ...form.fotos.filter((_, j) => j !== i)]);
+    setVista(0);
   }
 
   function handleSubmit(ev) {
     ev.preventDefault();
+    setErroSalvar("");
     const e = validar(form);
     setErros(e);
     if (Object.keys(e).length) {
-      document.getElementById(Object.keys(e)[0])?.focus();
+      irParaCampo(Object.keys(e)[0]);
       return;
     }
     const salvo = salvarAnimal({
       ...form,
       nome: form.nome.trim(),
-      idade: form.idade.trim(),
+      idade,
+      idadeValor: Number(form.idadeValor),
       resumo: gerarResumo(form.descricao),
       abrigoId: abrigo.id,
     });
     if (!salvo) {
-      setErroSalvar("Não foi possível salvar: o armazenamento do navegador está cheio. Tente remover algumas fotos.");
+      setErroSalvar("Não foi possível salvar: o armazenamento do navegador está cheio. Remova algumas fotos e tente de novo.");
+      avisar({ mensagem: "Falha ao salvar o cadastro.", erro: true });
       return;
     }
+    liberar();
     avisar({ mensagem: editando ? `Alterações em ${salvo.nome} salvas.` : `${salvo.nome} foi cadastrado e já aparece na busca!` });
     navigate("/painel/animais");
   }
 
   const qtdErros = Object.values(erros).filter(Boolean).length;
+  const cancelar = () => navigate("/painel/animais"); // a confirmação vem de useAlteracoesNaoSalvas
+  const caixa = (campo, rotulo) => (
+    <label>
+      <input type="checkbox" checked={!!form[campo]} onChange={(e) => set(campo, e.target.checked)} /> {rotulo}
+    </label>
+  );
 
   return (
     <form onSubmit={handleSubmit} noValidate>
@@ -154,36 +189,100 @@ function Formulario({ abrigo, animal }) {
         }
         acao={
           <Button variant="ghost" size="sm" onClick={cancelar}>
-            <ArrowLeft size={15} /> Voltar para a lista
+            <ArrowLeft size={15} aria-hidden="true" /> Voltar para a lista
           </Button>
         }
       />
 
+      {faltasSalvas.length > 0 && (
+        <div className={styles.incompleto}>
+          <p>
+            <TriangleAlert size={18} aria-hidden="true" /> <strong>Cadastro incompleto.</strong> O que falta:
+          </p>
+          <ul>
+            {faltasSalvas.map((p) => (
+              <li key={p.campo}>
+                <button type="button" onClick={() => irParaCampo(p.campo)}>
+                  {p.texto}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <p className={styles.obrigatorios}>
+        Campos marcados com * são obrigatórios. É preciso pelo menos {MIN_FOTOS} foto e uma descrição com {MIN_DESCRICAO} caracteres.
+      </p>
+
       {qtdErros > 0 && (
         <p className={styles.resumoErros} role="alert">
-          {qtdErros === 1 ? "Falta 1 campo obrigatório" : `Faltam ${qtdErros} campos obrigatórios`} — veja os destaques abaixo.
+          {qtdErros === 1 ? "1 campo precisa de correção" : `${qtdErros} campos precisam de correção`} — veja os destaques abaixo.
         </p>
       )}
 
       <div className={styles.grid}>
         {/* ---------- Fotos ---------- */}
-        <div className={styles.fotosCol}>
+        <fieldset className={styles.fotosCol}>
+          <legend className={styles.legenda}>
+            Fotos <span aria-hidden="true">*</span>
+            <span className={styles.contadorFotos}>
+              {form.fotos.length}/{MAX_FOTOS_ANIMAL}
+            </span>
+          </legend>
+
           <div className={styles.fotoPrincipal}>
-            {form.fotos[0] ? (
-              <img src={form.fotos[0]} alt="Foto principal" />
+            {form.fotos.length ? (
+              <img
+                src={form.fotos[indiceVista]}
+                alt={`Pré-visualização da foto ${indiceVista + 1}${indiceVista === 0 ? " (principal)" : ""}`}
+              />
             ) : (
-              <button type="button" className={styles.fotoVazia} onClick={() => inputFotos.current?.click()}>
+              <div className={styles.fotoVazia}>
                 <ImagePlus size={40} aria-hidden="true" />
-                <strong>Adicionar fotos</strong>
-                <span>Fotos de boa qualidade atraem mais adotantes</span>
-              </button>
+                <span>Fotos de boa qualidade atraem mais adotantes. Prefira o animal inteiro e bem enquadrado.</span>
+              </div>
             )}
           </div>
+
+          {form.fotos.length > 0 && (
+            <>
+              <div className={styles.acoesFoto}>
+                {indiceVista === 0 ? (
+                  <span className={styles.etiquetaPrincipal}>
+                    <Star size={16} fill="currentColor" aria-hidden="true" /> Esta é a foto principal
+                  </span>
+                ) : (
+                  <Button variant="secondary" size="sm" onClick={() => definirPrincipal(indiceVista)}>
+                    <Star size={16} aria-hidden="true" /> Definir como principal
+                  </Button>
+                )}
+                <Button variant="ghost" size="sm" onClick={() => removerFoto(indiceVista)}>
+                  <Trash2 size={16} aria-hidden="true" /> Remover foto {indiceVista + 1}
+                </Button>
+              </div>
+              <ul className={styles.thumbs} aria-label="Fotos enviadas">
+                {form.fotos.map((foto, i) => (
+                  <li key={`${i}-${foto.slice(-24)}`}>
+                    <button
+                      type="button"
+                      aria-pressed={i === indiceVista}
+                      aria-label={i === 0 ? `Principal: ver foto ${i + 1}` : `Ver foto ${i + 1}`}
+                      onClick={() => setVista(i)}
+                    >
+                      <img src={foto} alt="" />
+                      {i === 0 && <span className={styles.thumbTag}>Principal</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
           <input
             ref={inputFotos}
             type="file"
-            accept="image/*"
+            accept={Object.keys(FORMATOS_FOTO).join(",")}
             multiple
             hidden
             onChange={(e) => {
@@ -200,40 +299,44 @@ function Formulario({ abrigo, animal }) {
               adicionarFotos(e.dataTransfer.files);
             }}
           >
-            <Button variant="secondary" size="sm" onClick={() => inputFotos.current?.click()} disabled={form.fotos.length >= MAX_FOTOS}>
-              <ImagePlus size={15} /> Enviar fotos
-            </Button>
-            <span>ou arraste aqui · JPG, PNG ou WebP · até {MAX_MB} MB · máx. {MAX_FOTOS} fotos</span>
+            <button
+              type="button"
+              id="fotos"
+              className={styles.enviar}
+              aria-describedby={[erros.fotos ? "fotos-erro" : "", "fotos-dica"].join(" ").trim()}
+              disabled={cheio}
+              onClick={() => inputFotos.current?.click()}
+            >
+              <ImagePlus size={16} aria-hidden="true" /> Enviar fotos
+            </button>
+            <span id="fotos-dica">
+              ou arraste aqui · {Object.values(FORMATOS_FOTO).join(", ")} · até {MAX_MB} MB · de {MIN_FOTOS} a {MAX_FOTOS_ANIMAL} fotos
+              {cheio && " · limite atingido: remova uma para enviar outra"}
+            </span>
           </div>
-          {erroFoto && (
-            <p className={styles.erroFoto} role="alert">
-              {erroFoto}
+          {erros.fotos && (
+            <p id="fotos-erro" className={styles.erroFoto}>
+              {erros.fotos}
             </p>
           )}
-
-          {form.fotos.length > 0 && (
-            <ul className={styles.thumbs} aria-label="Fotos enviadas">
-              {form.fotos.map((foto, i) => (
-                <li key={`${i}-${foto.slice(-24)}`} className={i === 0 ? styles.thumbPrincipal : ""}>
-                  <img src={foto} alt={`Foto ${i + 1}`} />
-                  {i === 0 ? (
-                    <span className={styles.thumbTag}>Principal</span>
-                  ) : (
-                    <button type="button" className={styles.thumbTornar} onClick={() => tornarPrincipal(i)} title="Usar como foto principal">
-                      <Star size={12} /> Principal
-                    </button>
-                  )}
-                  <button type="button" className={styles.thumbRemover} onClick={() => removerFoto(i)} aria-label={`Remover foto ${i + 1}`}>
-                    <X size={12} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+          <div role="alert">
+            {recusadas.length > 0 && (
+              <div className={styles.recusadas}>
+                <strong>{recusadas.length === 1 ? "1 arquivo não foi aceito:" : `${recusadas.length} arquivos não foram aceitos:`}</strong>
+                <ul>
+                  {recusadas.map((r, i) => (
+                    <li key={i}>
+                      {r.nome}: {r.motivo}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </fieldset>
 
         {/* ---------- Campos essenciais ---------- */}
-        <div>
+        <div className={styles.campos}>
           <Field label="Nome do animal" htmlFor="nome" required error={erros.nome}>
             <input id="nome" className={controlClass} placeholder="Ex.: Thor" value={form.nome} onChange={(e) => set("nome", e.target.value)} />
           </Field>
@@ -263,26 +366,59 @@ function Formulario({ abrigo, animal }) {
               htmlFor="idade"
               required
               error={erros.idade}
-              hint={faixa ? `Aparecerá no filtro como: ${FAIXAS_ETARIAS.find((x) => x.valor === faixa).label}` : "Ex.: 8 meses, 2 anos"}
+              hint={idadeAntigaIlegivel ? `Valor antigo: “${animal.idade}”. Informe número e unidade.` : undefined}
             >
-              <input id="idade" className={controlClass} placeholder="Ex.: 2 anos" value={form.idade} onChange={(e) => set("idade", e.target.value)} />
+              <input
+                id="idade"
+                className={controlClass}
+                inputMode="numeric"
+                maxLength={3}
+                placeholder="Ex.: 8"
+                value={form.idadeValor}
+                onChange={(e) => set("idadeValor", e.target.value.replace(/\D/g, ""))}
+              />
             </Field>
-            <Field label="Sexo" htmlFor="sexo" required error={erros.sexo}>
-              <select id="sexo" className={controlClass} value={form.sexo} onChange={(e) => set("sexo", e.target.value)}>
+            <Field label="Unidade da idade" htmlFor="idadeUnidade" required error={erros.idadeUnidade}>
+              <select
+                id="idadeUnidade"
+                className={controlClass}
+                value={form.idadeUnidade}
+                onChange={(e) => set("idadeUnidade", e.target.value)}
+              >
                 <option value="">Selecione</option>
-                {SEXOS.map((x) => (
-                  <option key={x}>{x}</option>
+                {UNIDADES_IDADE.map((u) => (
+                  <option key={u.valor} value={u.valor}>
+                    {u.valor}
+                  </option>
                 ))}
               </select>
             </Field>
           </div>
+          <p className={styles.faixa} role="status">
+            {faixa ? (
+              <>
+                No filtro de idade da busca: <strong>{faixa.label}</strong> ({faixa.detalhe})
+              </>
+            ) : (
+              "Informe número e unidade para ver a faixa usada no filtro da busca."
+            )}
+          </p>
+
+          <Field label="Sexo" htmlFor="sexo" required error={erros.sexo}>
+            <select id="sexo" className={controlClass} value={form.sexo} onChange={(e) => set("sexo", e.target.value)}>
+              <option value="">Selecione</option>
+              {SEXOS.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </Field>
 
           <Field
             label="Descrição / Sobre o animal"
             htmlFor="descricao"
             required
             error={erros.descricao}
-            hint={`${form.descricao.length}/${MAX_DESCRICAO} caracteres · Dica: escreva como se o animal se apresentasse (“Oi, eu sou...”).`}
+            hint={`${form.descricao.trim().length} caracteres (mínimo ${MIN_DESCRICAO}, máximo ${MAX_DESCRICAO}) · Dica: escreva como se o animal se apresentasse (“Oi, eu sou...”).`}
           >
             <textarea
               id="descricao"
@@ -301,7 +437,7 @@ function Formulario({ abrigo, animal }) {
             <div className={styles.statusOpcoes}>
               {Object.entries(STATUS_LABEL).map(([valor, label]) => (
                 <label key={valor} className={[styles.statusOpcao, styles[`st-${valor}`], form.status === valor ? styles.statusMarcado : ""].join(" ")}>
-                  <input type="radio" name="status" value={valor} checked={form.status === valor} onChange={() => set("status", valor)} />
+                  <input type="radio" name="status" required value={valor} checked={form.status === valor} onChange={() => set("status", valor)} />
                   <span className={styles.statusDot} aria-hidden="true" />
                   {label}
                 </label>
@@ -312,50 +448,43 @@ function Formulario({ abrigo, animal }) {
         </div>
       </div>
 
-      {/* ---------- Opcionais ---------- */}
+      {/* ---------- Saúde e convivência: visíveis por padrão (H25) ---------- */}
+      <section className={styles.saude} aria-labelledby="titulo-saude">
+        <h2 id="titulo-saude">Saúde e convivência</h2>
+        <p>Estes dados alimentam os filtros da busca. Marque o que se aplica.</p>
+        <div className={styles.checks}>
+          <fieldset>
+            <legend>Saúde</legend>
+            {caixa("vacinado", "Vacinado")}
+            {caixa("castrado", "Castrado")}
+            {caixa("necessidadesEspeciais", "Tem necessidades especiais")}
+          </fieldset>
+          <fieldset>
+            <legend>Convivência</legend>
+            {caixa("compativelCriancas", "Convive bem com crianças")}
+            {caixa("compativelPets", "Convive bem com outros animais")}
+          </fieldset>
+        </div>
+      </section>
+
       <details className={styles.opcionais} open={editando || undefined}>
-        <summary>Mais informações (opcional) — saúde, temperamento e compatibilidade</summary>
+        <summary>
+          <span>Mais informações (opcional): raça e temperamento — ajudam o animal a aparecer nos filtros</span>
+        </summary>
         <div className={styles.opcionaisCorpo}>
-          <div className={styles.duas}>
-            <Field label="Raça" htmlFor="raca" hint="Deixe em branco se for sem raça definida (vira-lata).">
-              <input id="raca" className={controlClass} placeholder="Ex.: Vira-lata" value={form.raca} onChange={(e) => set("raca", e.target.value)} />
-            </Field>
-            <Field label="Temperamento">
-              <div className={styles.chips}>
-                {TEMPERAMENTOS.map((t) => (
-                  <FilterChip key={t} selected={form.temperamento === t} onClick={() => set("temperamento", form.temperamento === t ? "" : t)}>
-                    {t}
-                  </FilterChip>
-                ))}
-              </div>
-            </Field>
-          </div>
-          <div className={styles.checks}>
-            <fieldset>
-              <legend>Saúde</legend>
-              <label>
-                <input type="checkbox" checked={form.vacinado} onChange={(e) => set("vacinado", e.target.checked)} /> Vacinado
-              </label>
-              <label>
-                <input type="checkbox" checked={form.castrado} onChange={(e) => set("castrado", e.target.checked)} /> Castrado
-              </label>
-              <label>
-                <input type="checkbox" checked={form.necessidadesEspeciais} onChange={(e) => set("necessidadesEspeciais", e.target.checked)} />{" "}
-                Tem necessidades especiais
-              </label>
-            </fieldset>
-            <fieldset>
-              <legend>Compatibilidade</legend>
-              <label>
-                <input type="checkbox" checked={form.compativelCriancas} onChange={(e) => set("compativelCriancas", e.target.checked)} /> Convive bem
-                com crianças
-              </label>
-              <label>
-                <input type="checkbox" checked={form.compativelPets} onChange={(e) => set("compativelPets", e.target.checked)} /> Convive bem com
-                outros animais
-              </label>
-            </fieldset>
-          </div>
+          <Field label="Raça" htmlFor="raca" hint="Deixe em branco se for sem raça definida (vira-lata).">
+            <input id="raca" className={controlClass} placeholder="Ex.: Pit Bull" value={form.raca} onChange={(e) => set("raca", e.target.value)} />
+          </Field>
+          <fieldset className={styles.temperamentos}>
+            <legend>Temperamento (escolha um)</legend>
+            <div className={styles.chips}>
+              {TEMPERAMENTOS.map((t) => (
+                <FilterChip exclusivo key={t} selected={form.temperamento === t} onClick={() => set("temperamento", form.temperamento === t ? "" : t)}>
+                  {t}
+                </FilterChip>
+              ))}
+            </div>
+          </fieldset>
         </div>
       </details>
 
@@ -366,11 +495,12 @@ function Formulario({ abrigo, animal }) {
       )}
 
       <div className={styles.rodape}>
+        {alterado && <span className={styles.pendente}>Há alterações não salvas</span>}
         <Button variant="secondary" onClick={cancelar}>
           Cancelar
         </Button>
         <Button type="submit">
-          <Save size={16} /> {editando ? "Salvar alterações" : "Salvar animal"}
+          <Save size={16} aria-hidden="true" /> {editando ? "Salvar alterações" : "Salvar animal"}
         </Button>
       </div>
     </form>
@@ -384,7 +514,7 @@ export function PainelCadastro() {
   return (
     <PainelShell>
       {(abrigo) => {
-        if (!id) return <Formulario abrigo={abrigo} />;
+        if (!id) return <Formulario key="novo" abrigo={abrigo} />;
         const animal = getAnimalById(dados, id);
         // só a instituição dona pode editar o cadastro
         if (!animal || animal.abrigoId !== abrigo.id) return <AnimalNaoEncontrado />;

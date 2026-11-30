@@ -140,3 +140,15 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+.atencao li {
+  flex-wrap: wrap;
+}
+
+.atencao li span {
+  min-width: 10rem;
+}
+
+.restaurar {
+  min-height: 28px;
+}

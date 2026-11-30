@@ -3,7 +3,7 @@
  * no quadro 1:1 da galeria. `inteira` mostra a foto sem recorte, sobre fundo
  * neutro, para as que perderiam parte do animal. A chave é o caminho do
  * arquivo, então cadastros salvos por versões antigas também se beneficiam.
- * Fotos enviadas pela instituição usam o centro.
+ * Fotos enviadas pela instituição aparecem inteiras no card e centralizadas na galeria.
  */
 const FOTOS = {
   "/animais/thor/foto1.png": { inteira: true, galeria: "50% 10%" },
@@ -22,7 +22,8 @@ const FOTOS = {
 };
 
 export function estiloDoCard(foto) {
-  const f = FOTOS[foto] ?? {};
+  // sem ponto de foco conhecido (foto enviada pela instituição), não há recorte seguro
+  const f = FOTOS[foto] ?? { inteira: true };
   return { objectFit: f.inteira ? "contain" : "cover", objectPosition: f.posicao ?? "50% 50%" };
 }
 

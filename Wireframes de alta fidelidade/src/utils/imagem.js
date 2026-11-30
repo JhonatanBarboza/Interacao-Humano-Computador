@@ -1,3 +1,5 @@
+import { FORMATOS_FOTO, MAX_MB } from "../data/regras";
+
 const LADO_MAXIMO = 900;
 
 /**
@@ -23,4 +25,24 @@ export function lerImagemReduzida(arquivo) {
     };
     img.src = url;
   });
+}
+
+/** Processa o envio e diz, arquivo por arquivo, o que foi recusado e por quê (H30). */
+export async function processarFotos(arquivos, vagas, maximo) {
+  const novas = [];
+  const recusadas = [];
+  for (const arquivo of [...arquivos]) {
+    const recusar = (motivo) => recusadas.push({ nome: arquivo.name, motivo });
+    if (!FORMATOS_FOTO[arquivo.type]) recusar(`formato não aceito (use ${Object.values(FORMATOS_FOTO).join(", ")})`);
+    else if (arquivo.size > MAX_MB * 1024 * 1024) recusar(`passa de ${MAX_MB} MB`);
+    else if (novas.length >= vagas) recusar(`limite de ${maximo} fotos atingido`);
+    else {
+      try {
+        novas.push(await lerImagemReduzida(arquivo));
+      } catch {
+        recusar("o arquivo não pôde ser lido");
+      }
+    }
+  }
+  return { novas, recusadas };
 }

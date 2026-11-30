@@ -3,14 +3,11 @@ import { Link } from "react-router-dom";
 import { PainelShell } from "../../components/PainelShell/PainelShell";
 import { PainelCabecalho } from "../../components/PainelShell/PainelCabecalho";
 import { Button } from "../../components/Button/Button";
-import { cadastroIncompleto, getAnimaisPorAbrigo, restaurarDadosIniciais, useDados } from "../../data";
+import { cadastroIncompleto, getAnimaisPorAbrigo, pendencias, restaurarDadosIniciais, useDados } from "../../data";
 import { useTitulo } from "../../hooks/useTitulo";
+import { avisar } from "../../hooks/avisos";
+import { confirmar } from "../../hooks/confirmar";
 import styles from "./Painel.module.css";
-
-function motivoIncompleto(animal) {
-  if (!animal.fotos?.length) return "sem fotos";
-  return "descrição muito curta";
-}
 
 export function Painel() {
   useTitulo("Painel da instituição");
@@ -71,9 +68,9 @@ export function Painel() {
                     <li key={a.id}>
                       <PawPrint size={16} aria-hidden="true" />
                       <span>
-                        <strong>{a.nome}</strong> — {motivoIncompleto(a)}
+                        <strong>{a.nome}</strong> — {pendencias(a).map((p) => p.texto).join("; ")}
                       </span>
-                      <Button to={`/painel/animais/${a.id}/editar`} variant="secondary" size="sm">
+                      <Button to={`/painel/animais/${a.id}/editar#${pendencias(a)[0].campo}`} variant="secondary" size="sm">
                         Completar <ArrowRight size={14} />
                       </Button>
                     </li>
@@ -86,10 +83,15 @@ export function Painel() {
               <button
                 type="button"
                 className={styles.restaurar}
-                onClick={() => {
-                  if (window.confirm("Restaurar os dados de demonstração? Todas as alterações feitas no protótipo serão perdidas.")) {
-                    restaurarDadosIniciais();
-                  }
+                onClick={async () => {
+                  const ok = await confirmar({
+                    titulo: "Restaurar os dados de demonstração?",
+                    mensagem: "Todas as alterações feitas no protótipo serão perdidas.",
+                    rotuloConfirmar: "Restaurar",
+                  });
+                  if (!ok) return;
+                  restaurarDadosIniciais();
+                  avisar({ mensagem: "Dados de demonstração restaurados." });
                 }}
               >
                 <RotateCcw size={13} /> Restaurar dados de demonstração

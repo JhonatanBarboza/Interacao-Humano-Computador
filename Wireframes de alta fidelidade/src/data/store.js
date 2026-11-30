@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { ABRIGOS } from "./abrigos";
 import { ANIMAIS } from "./animais";
 import { POSTS } from "./posts";
+import { migrarDados } from "./migracao";
 
 /**
  * Store simulado do protótipo: parte dos dados "hard coded" e persiste as
@@ -18,7 +19,7 @@ function dadosIniciais() {
 function carregar() {
   try {
     const raw = localStorage.getItem(DADOS_KEY);
-    return raw ? { ...dadosIniciais(), ...JSON.parse(raw) } : dadosIniciais();
+    return raw ? migrarDados(JSON.parse(raw), dadosIniciais()) : dadosIniciais();
   } catch {
     return dadosIniciais();
   }

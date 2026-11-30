@@ -1,6 +1,7 @@
 export { STATUS_LABEL, STATUS_BADGE_TONE } from "./animais";
 export { TIPOS_POST } from "./posts";
 export * from "./opcoes";
+export { cadastroIncompleto, pendencias } from "./regras";
 export {
   useDados,
   salvarAnimal,
@@ -52,7 +53,3 @@ export function linkTelefone(telefone) {
   return `tel:+55${telefone.replace(/\D/g, "")}`;
 }
 
-/** Cadastro sem foto ou com descrição muito curta — sinalizado no painel. */
-export function cadastroIncompleto(animal) {
-  return !animal.fotos?.length || (animal.descricao ?? "").trim().length < 60;
-}
