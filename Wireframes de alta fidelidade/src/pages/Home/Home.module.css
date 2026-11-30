@@ -315,6 +315,12 @@
   margin: 0;
 }
 
+.intro a {
+  display: inline-block;
+  padding: 2px 0;
+  text-decoration: underline;
+}
+
 .intro h1[tabindex="-1"]:focus-visible {
   outline-color: var(--color-on-terracota);
   box-shadow: none;

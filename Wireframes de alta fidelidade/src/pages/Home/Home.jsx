@@ -191,7 +191,8 @@ export function Home() {
         <div className={styles.intro}>
           <h1>Encontre um animal para adotar</h1>
           <p>
-            Busque ou use os filtros, abra o perfil em “Ver mais” e fale direto com o abrigo.
+            Busque ou use os filtros, abra o perfil em “Ver mais” e fale direto com o abrigo.{" "}
+            <Link to="/ajuda">Como funciona a adoção</Link>
           </p>
         </div>
 

@@ -21,3 +21,21 @@
 .instituicao:hover {
   text-decoration-thickness: 2px;
 }
+
+.links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin-bottom: var(--space-2);
+}
+
+.links a {
+  display: inline-block;
+  padding: var(--space-1) 0;
+  text-decoration: underline;
+}
+
+.footer p {
+  overflow-wrap: anywhere;
+}

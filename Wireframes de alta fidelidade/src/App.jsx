@@ -12,6 +12,9 @@ import { PainelPagina } from "./pages/PainelPagina/PainelPagina";
 import { PainelPosts } from "./pages/PainelPosts/PainelPosts";
 import { PaginaNaoEncontrada } from "./pages/PaginaNaoEncontrada/PaginaNaoEncontrada";
 import { GestorDeRota } from "./components/Navegacao/GestorDeRota";
+import { Avisos } from "./components/Toast/Toast";
+import { Ajuda } from "./pages/Ajuda/Ajuda";
+import { ComoAjudar } from "./pages/ComoAjudar/ComoAjudar";
 
 function App() {
   return (
@@ -23,6 +26,8 @@ function App() {
         <Route path="/abrigos" element={<Abrigos />} />
         <Route path="/abrigo/:id" element={<PerfilAbrigo />} />
         <Route path="/favoritos" element={<Favoritos />} />
+        <Route path="/como-ajudar" element={<ComoAjudar />} />
+        <Route path="/ajuda" element={<Ajuda />} />
 
         {/* instituição */}
         <Route path="/login" element={<Login />} />
@@ -35,6 +40,7 @@ function App() {
 
         <Route path="*" element={<PaginaNaoEncontrada />} />
       </Routes>
+      <Avisos />
       <GestorDeRota />
     </>
   );

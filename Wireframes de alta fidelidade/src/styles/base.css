@@ -139,3 +139,13 @@ h1[tabindex="-1"]:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* abre espaço para o aviso fixo não cobrir o fim da página */
+body.com-aviso .page-shell {
+  padding-bottom: 9rem;
+}
+
+/* sobre o fundo terracota, o anel de foco precisa ser claro por fora */
+.page-shell :focus-visible {
+  box-shadow: 0 0 0 6px var(--color-white);
+}
