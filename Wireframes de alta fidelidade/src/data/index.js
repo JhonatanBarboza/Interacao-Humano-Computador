@@ -43,8 +43,9 @@ export function formatarData(iso) {
   return dia ? `${dia}/${mes}/${ano}` : "";
 }
 
-export function linkWhatsApp(telefone) {
-  return `https://wa.me/55${telefone.replace(/\D/g, "")}`;
+export function linkWhatsApp(telefone, mensagem) {
+  const texto = mensagem ? `?text=${encodeURIComponent(mensagem)}` : "";
+  return `https://wa.me/55${String(telefone ?? "").replace(/\D/g, "")}${texto}`;
 }
 
 export function linkTelefone(telefone) {

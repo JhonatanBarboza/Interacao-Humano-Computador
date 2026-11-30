@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   Activity,
@@ -30,6 +29,8 @@ import { StatusBadge } from "../../components/StatusBadge/StatusBadge";
 import { SectionTitle } from "../../components/SectionTitle/SectionTitle";
 import { MapaAbrigos } from "../../components/MapaAbrigos/MapaAbrigos";
 import { PaginaNaoEncontrada } from "../PaginaNaoEncontrada/PaginaNaoEncontrada";
+import { Galeria } from "../../components/Galeria/Galeria";
+import { Trilha } from "../../components/Navegacao/Trilha";
 import { NovaAba } from "../../components/Navegacao/NovaAba";
 import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./PerfilAnimal.module.css";
@@ -40,17 +41,15 @@ export function PerfilAnimal() {
   const animal = getAnimalById(dados, id);
   useTitulo(animal?.nome ?? "Animal não encontrado");
   const { isFavorito, toggleFavorito } = useFavorites();
-  const [fotoAtual, setFotoAtual] = useState(0);
 
   if (!animal) return <PaginaNaoEncontrada />;
 
   const abrigo = getAbrigoById(dados, animal.abrigoId);
   const fotos = animal.fotos ?? [];
-  const indiceFoto = Math.min(fotoAtual, Math.max(fotos.length - 1, 0));
   const fav = isFavorito(animal.id);
-  const temVariasFotos = fotos.length > 1;
   const adotado = animal.status === "adotado";
   const SexoIcon = iconeDoSexo(animal.sexo);
+  const EspecieIcon = iconeDaEspecie(animal.especie);
   const requisitos = (abrigo.requisitos ?? "").split("\n").filter((r) => r.trim());
 
   const dadosObjetivos = [
@@ -67,60 +66,24 @@ export function PerfilAnimal() {
     { label: "Convive com outros animais", ok: animal.compativelPets, icon: PawPrint },
   ];
 
-  function fotoAnterior() {
-    setFotoAtual((i) => (i - 1 + fotos.length) % fotos.length);
-  }
-
-  function proximaFoto() {
-    setFotoAtual((i) => (i + 1) % fotos.length);
-  }
-
   return (
     <PageShell>
       <main id="conteudo" tabIndex={-1} className="container">
+        <Trilha atual={animal.nome} />
+
         <div className={styles.topGrid}>
-          <div className={styles.galeria}>
-            <div className={styles.fotoPrincipal}>
-              {fotos.length > 0 && <img src={fotos[indiceFoto]} alt={`Foto ${indiceFoto + 1} de ${fotos.length} de ${animal.nome}`} />}
-
-              <span className={styles.badgeAdocao}>
-                <StatusBadge status={animal.status} />
-              </span>
-
-              <button
-                type="button"
-                className={[styles.favBtn, fav ? styles.favBtnActive : ""].join(" ")}
-                aria-label={fav ? `Remover ${animal.nome} dos favoritos` : `Adicionar ${animal.nome} aos favoritos`}
-                aria-pressed={fav}
-                onClick={() => toggleFavorito(animal.id)}
-              >
-                <Heart size={18} fill={fav ? "currentColor" : "none"} />
-              </button>
-
-              {temVariasFotos && (
-                <>
-                  <button type="button" className={`${styles.navBtn} ${styles.navPrev}`} aria-label="Foto anterior" onClick={fotoAnterior}>
-                    ‹
-                  </button>
-                  <button type="button" className={`${styles.navBtn} ${styles.navNext}`} aria-label="Próxima foto" onClick={proximaFoto}>
-                    ›
-                  </button>
-                  <div className={styles.dots}>
-                    {fotos.map((_, i) => (
-                      <button
-                        type="button"
-                        key={i}
-                        aria-label={`Ver foto ${i + 1}`}
-                        aria-current={i === indiceFoto}
-                        className={[styles.dot, i === indiceFoto ? styles.dotActive : ""].join(" ")}
-                        onClick={() => setFotoAtual(i)}
-                      />
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
+          <Galeria key={animal.id} fotos={fotos} nome={animal.nome} semFoto={<EspecieIcon size={72} aria-hidden="true" />}>
+            <button
+              type="button"
+              className={[styles.favBtn, fav ? styles.favBtnActive : ""].join(" ")}
+              aria-label={fav ? `Remover ${animal.nome} dos favoritos` : `Adicionar ${animal.nome} aos favoritos`}
+              aria-pressed={fav}
+              title={fav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+              onClick={() => toggleFavorito(animal)}
+            >
+              <Heart size={20} fill={fav ? "currentColor" : "none"} aria-hidden="true" />
+            </button>
+          </Galeria>
 
           <div className={styles.infoCol}>
             <Panel>
@@ -130,7 +93,7 @@ export function PerfilAnimal() {
                 </span>
                 <h1 className={styles.nome}>{animal.nome}</h1>
               </div>
-              <StatusBadge status={animal.status} variant="full" withDot />
+              <StatusBadge status={animal.status} variant="full" />
             </Panel>
 
             <Panel>
@@ -209,14 +172,6 @@ export function PerfilAnimal() {
         )}
 
         <div className={styles.acoes}>
-          <Button
-            variant="secondary"
-            className={[styles.acaoBtn, styles.acaoFavoritar].join(" ")}
-            onClick={() => toggleFavorito(animal.id)}
-            aria-pressed={fav}
-          >
-            <Heart size={16} fill={fav ? "currentColor" : "none"} /> {fav ? "Adicionado aos favoritos" : "Adicionar aos favoritos"}
-          </Button>
           {adotado ? (
             <Button variant="primary" className={[styles.acaoBtn, styles.acaoFalar].join(" ")} to={`/abrigo/${abrigo.id}`}>
               Ver outros animais do abrigo <ArrowRight size={16} />
@@ -225,7 +180,10 @@ export function PerfilAnimal() {
             <Button
               variant="primary"
               className={[styles.acaoBtn, styles.acaoFalar].join(" ")}
-              href={linkWhatsApp(abrigo.telefone)}
+              href={linkWhatsApp(
+                abrigo.telefone,
+                `Olá! Vi o perfil de ${animal.nome} no Patas que Acolhem e tenho interesse em adotar.`,
+              )}
               target="_blank"
               rel="noopener noreferrer"
             >
