@@ -65,11 +65,14 @@
 
   /* ---------- Tipografia ---------- */
   --font-heading: Georgia, Cambria, "Times New Roman", serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* A11: fonte do sistema, de propósito. "Inter" era declarada sem ser carregada,
+     e a aparência mudava conforme o computador. Sem arquivo de fonte para baixar. */
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  --text-xs: 0.75rem;    /* 12px — legendas, metadados */
-  --text-sm: 0.8125rem;  /* 13px — texto secundário */
-  --text-base: 0.875rem; /* 14px — corpo padrão */
+  /* A10/H37: nenhuma informação abaixo de 14px; corpo em 16px */
+  --text-xs: 0.875rem;   /* 14px — legendas, metadados, selos */
+  --text-sm: 0.875rem;   /* 14px — texto secundário */
+  --text-base: 1rem;     /* 16px — corpo padrão */
   --text-md: 1rem;       /* 16px — corpo destacado */
   --text-lg: 1.125rem;   /* 18px — subtítulos */
   --text-xl: 1.25rem;    /* 20px — títulos de card/seção */

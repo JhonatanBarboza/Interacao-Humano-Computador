@@ -99,7 +99,7 @@
 }
 
 .desc {
-  font-size: 13.5px;
+  font-size: var(--text-base);
   color: var(--color-text-muted);
   margin: 0;
   flex: 1;
