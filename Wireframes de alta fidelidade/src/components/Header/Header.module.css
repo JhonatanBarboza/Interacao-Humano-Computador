@@ -18,9 +18,11 @@
   gap: var(--space-3);
 }
 
-.brand h1 {
+.nomeSite {
+  display: block;
+  font-family: var(--font-heading);
+  line-height: var(--line-height-tight);
   font-size: var(--text-lg);
-  margin: 0;
   color: var(--color-text);
 }
 

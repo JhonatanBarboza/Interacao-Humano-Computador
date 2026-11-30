@@ -20,6 +20,7 @@ import {
   useDados,
 } from "../../data";
 import { lerImagemReduzida } from "../../utils/imagem";
+import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./PainelCadastro.module.css";
 
 const MAX_FOTOS = 6;
@@ -64,6 +65,7 @@ function gerarResumo(descricao) {
 }
 
 function Formulario({ abrigo, animal }) {
+  useTitulo(animal ? `Editar ${animal.nome}` : "Cadastrar animal");
   const navigate = useNavigate();
   const inputFotos = useRef(null);
   const inicial = animal ? { ...VAZIO, ...animal } : VAZIO;
@@ -395,7 +397,7 @@ export function PainelCadastro() {
 function AnimalNaoEncontrado() {
   return (
     <div style={{ textAlign: "center", padding: "var(--space-10) 0" }}>
-      <h3>Animal não encontrado</h3>
+      <h1>Animal não encontrado</h1>
       <p>Este cadastro não existe ou pertence a outra instituição.</p>
       <Button to="/painel/animais">Voltar para Meus animais</Button>
     </div>

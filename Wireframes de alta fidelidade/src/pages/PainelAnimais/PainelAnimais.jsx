@@ -16,12 +16,14 @@ import {
   salvarAnimal,
   useDados,
 } from "../../data";
+import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./PainelAnimais.module.css";
 
 const STATUS_OPCOES = ["disponivel", "em_processo", "adotado"];
 const STATUS_CURTO = { disponivel: "Disponível", em_processo: "Em processo", adotado: "Adotado" };
 
 function ListaAnimais({ abrigo }) {
+  useTitulo("Meus animais");
   const dados = useDados();
   const location = useLocation();
   const navigate = useNavigate();
@@ -134,7 +136,7 @@ function ListaAnimais({ abrigo }) {
                 <button type="button" className={styles.iconBtn} title="Editar" aria-label={`Editar ${animal.nome}`} onClick={() => navigate(`/painel/animais/${animal.id}/editar`)}>
                   <Pencil size={16} />
                 </button>
-                <a className={styles.iconBtn} href={`/animal/${animal.id}`} target="_blank" rel="noreferrer" title="Ver perfil público" aria-label={`Ver perfil público de ${animal.nome}`}>
+                <a className={styles.iconBtn} href={`/animal/${animal.id}`} target="_blank" rel="noreferrer" title="Ver perfil público (abre em nova aba)" aria-label={`Ver perfil público de ${animal.nome} (abre em nova aba)`}>
                   <Eye size={16} />
                 </a>
                 <button type="button" className={[styles.iconBtn, styles.perigo].join(" ")} title="Excluir" aria-label={`Excluir ${animal.nome}`} onClick={() => excluir(animal)}>

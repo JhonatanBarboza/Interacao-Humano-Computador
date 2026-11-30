@@ -33,6 +33,7 @@ import {
   getPosts,
   useDados,
 } from "../../data";
+import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./Home.module.css";
 
 const FILTROS_AVANCADOS = ["sexo", "criancas", "pets", "especiais"];
@@ -88,6 +89,7 @@ function GrupoFiltro({ icon: Icon, label, opcoes, valor, onChange, todosLabel = 
 const asOpcoes = (lista) => lista.map((v) => ({ valor: v, label: v }));
 
 export function Home() {
+  useTitulo("Animais para adoção");
   const dados = useDados();
   const [params, setParams] = useSearchParams();
   const f = Object.fromEntries(params);
@@ -117,8 +119,9 @@ export function Home() {
   const contagem = resultado.length === 1 ? "1 animal encontrado" : `${resultado.length} animais encontrados`;
 
   return (
-    <PageShell>
-      <main className="container">
+    <PageShell pular={{ alvo: "resultados", children: "Pular para os resultados" }}>
+      <main id="conteudo" tabIndex={-1} className="container">
+        <h1 className="sr-only">Animais para adoção</h1>
         <div className={styles.layout}>
           <aside className={[styles.filtros, filtrosAbertos ? styles.filtrosAbertos : ""].join(" ")} aria-label="Filtros">
             <button
@@ -244,7 +247,10 @@ export function Home() {
             </div>
           </aside>
 
-          <section aria-label="Resultados">
+          <section id="resultados" tabIndex={-1} aria-labelledby="titulo-resultados">
+            <h2 id="titulo-resultados" className="sr-only">
+              Resultados
+            </h2>
             <div className={styles.busca}>
               <Search size={18} className={styles.buscaIcon} aria-hidden="true" />
               <input

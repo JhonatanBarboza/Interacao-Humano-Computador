@@ -11,28 +11,32 @@ import { PainelCadastro } from "./pages/PainelCadastro/PainelCadastro";
 import { PainelPagina } from "./pages/PainelPagina/PainelPagina";
 import { PainelPosts } from "./pages/PainelPosts/PainelPosts";
 import { PaginaNaoEncontrada } from "./pages/PaginaNaoEncontrada/PaginaNaoEncontrada";
+import { GestorDeRota } from "./components/Navegacao/GestorDeRota";
 
 function App() {
   return (
-    <Routes>
-      {/* adotante / visitante */}
-      <Route path="/" element={<Home />} />
-      <Route path="/animal/:id" element={<PerfilAnimal />} />
-      <Route path="/abrigos" element={<Abrigos />} />
-      <Route path="/abrigo/:id" element={<PerfilAbrigo />} />
-      <Route path="/favoritos" element={<Favoritos />} />
+    <>
+      <Routes>
+        {/* adotante / visitante */}
+        <Route path="/" element={<Home />} />
+        <Route path="/animal/:id" element={<PerfilAnimal />} />
+        <Route path="/abrigos" element={<Abrigos />} />
+        <Route path="/abrigo/:id" element={<PerfilAbrigo />} />
+        <Route path="/favoritos" element={<Favoritos />} />
 
-      {/* instituição */}
-      <Route path="/login" element={<Login />} />
-      <Route path="/painel" element={<Painel />} />
-      <Route path="/painel/animais" element={<PainelAnimais />} />
-      <Route path="/painel/cadastro" element={<PainelCadastro />} />
-      <Route path="/painel/animais/:id/editar" element={<PainelCadastro />} />
-      <Route path="/painel/pagina" element={<PainelPagina />} />
-      <Route path="/painel/posts" element={<PainelPosts />} />
+        {/* instituição */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/painel" element={<Painel />} />
+        <Route path="/painel/animais" element={<PainelAnimais />} />
+        <Route path="/painel/cadastro" element={<PainelCadastro />} />
+        <Route path="/painel/animais/:id/editar" element={<PainelCadastro />} />
+        <Route path="/painel/pagina" element={<PainelPagina />} />
+        <Route path="/painel/posts" element={<PainelPosts />} />
 
-      <Route path="*" element={<PaginaNaoEncontrada />} />
-    </Routes>
+        <Route path="*" element={<PaginaNaoEncontrada />} />
+      </Routes>
+      <GestorDeRota />
+    </>
   );
 }
 

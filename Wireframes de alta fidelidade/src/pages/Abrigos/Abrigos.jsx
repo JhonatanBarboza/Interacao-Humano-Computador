@@ -11,9 +11,11 @@ import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { controlClass } from "../../components/Field/controlClass";
 import { useSessao } from "../../hooks/useSessao";
 import { LOCALIZACAO_USUARIO, RAIOS_KM, getAnimaisPorAbrigo, useDados } from "../../data";
+import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./Abrigos.module.css";
 
 export function Abrigos() {
+  useTitulo("Abrigos participantes");
   const dados = useDados();
   const { abrigoId } = useSessao();
   const [cidade, setCidade] = useState("");
@@ -27,11 +29,11 @@ export function Abrigos() {
 
   return (
     <PageShell>
-      <main className="container">
+      <main id="conteudo" tabIndex={-1} className="container">
         <Panel className={styles.topo}>
           <div className={styles.cabecalho}>
             <SectionTitle
-              as="h2"
+              as="h1"
               icon={Building2}
               title="Abrigos participantes"
               subtitle="Encontre ONGs e abrigos perto de você, conheça o trabalho deles e descubra como ajudar."
@@ -95,7 +97,7 @@ export function Abrigos() {
                   className={[styles.item, abrigo.id === ativoId ? styles.itemAtivo : ""].join(" ")}
                   onMouseEnter={() => setAtivoId(abrigo.id)}
                 >
-                  <h3 className={styles.itemNome}>{abrigo.nome}</h3>
+                  <h2 className={styles.itemNome}>{abrigo.nome}</h2>
                   <p className={styles.itemLocal}>
                     <MapPin size={14} aria-hidden="true" /> {abrigo.cidade} · a {abrigo.distanciaKm} km
                   </p>

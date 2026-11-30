@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { ExternalLink, Save } from "lucide-react";
+import { Save } from "lucide-react";
+import { NovaAba } from "../../components/Navegacao/NovaAba";
 import { PainelShell } from "../../components/PainelShell/PainelShell";
 import { PainelCabecalho } from "../../components/PainelShell/PainelCabecalho";
 import { Button } from "../../components/Button/Button";
@@ -7,11 +8,13 @@ import { Field } from "../../components/Field/Field";
 import { controlClass } from "../../components/Field/controlClass";
 import { Toast } from "../../components/Toast/Toast";
 import { salvarAbrigo } from "../../data";
+import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./PainelPagina.module.css";
 
 const OBRIGATORIOS = { nome: "Informe o nome da instituição.", sobre: "Conte um pouco sobre a instituição.", telefone: "Informe um telefone/WhatsApp para contato." };
 
 function FormPagina({ abrigo }) {
+  useTitulo("Página institucional");
   const [form, setForm] = useState(abrigo);
   const [erros, setErros] = useState({});
   const [toast, setToast] = useState(null);
@@ -55,13 +58,13 @@ function FormPagina({ abrigo }) {
         descricao="Essas informações aparecem na página pública do abrigo e ajudam a gerar confiança e doações."
         acao={
           <Button href={`/abrigo/${abrigo.id}`} target="_blank" rel="noreferrer" variant="ghost" size="sm">
-            Ver página pública <ExternalLink size={14} />
+            Ver página pública <NovaAba />
           </Button>
         }
       />
 
       <section className={styles.secao}>
-        <h3>Identificação</h3>
+        <h2>Identificação</h2>
         <div className={styles.duas}>
           <Field label="Nome da instituição" htmlFor="nome" required error={erros.nome}>
             {input("nome")}
@@ -79,7 +82,7 @@ function FormPagina({ abrigo }) {
       </section>
 
       <section className={styles.secao}>
-        <h3>Contato e redes sociais</h3>
+        <h2>Contato e redes sociais</h2>
         <Field label="Endereço" htmlFor="endereco">
           {input("endereco")}
         </Field>
@@ -97,7 +100,7 @@ function FormPagina({ abrigo }) {
       </section>
 
       <section className={styles.secao}>
-        <h3>Como ajudar</h3>
+        <h2>Como ajudar</h2>
         <Field
           label="Link para doação"
           htmlFor="linkDoacao"
@@ -117,14 +120,14 @@ function FormPagina({ abrigo }) {
       </section>
 
       <section className={styles.secao}>
-        <h3>Pré-requisitos para adoção</h3>
+        <h2>Pré-requisitos para adoção</h2>
         <Field htmlFor="requisitos" hint="Um por linha. Aparecem no perfil de cada animal, antes do botão de contato — assim você recebe menos dúvidas básicas.">
           <textarea id="requisitos" className={controlClass} value={form.requisitos ?? ""} onChange={(e) => set("requisitos", e.target.value)} />
         </Field>
       </section>
 
       <section className={styles.secao}>
-        <h3>Nosso impacto</h3>
+        <h2>Nosso impacto</h2>
         <div className={styles.tres}>
           <Field label="Animais resgatados" htmlFor="resgatados">
             <input id="resgatados" type="number" min="0" className={controlClass} value={form.impacto.resgatados} onChange={(e) => setImpacto("resgatados", e.target.value)} />

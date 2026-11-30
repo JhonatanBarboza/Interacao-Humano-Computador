@@ -6,8 +6,10 @@ import { Button } from "../../components/Button/Button";
 import { SectionTitle } from "../../components/SectionTitle/SectionTitle";
 import { useFavorites } from "../../hooks/useFavorites";
 import { useDados } from "../../data";
+import { useTitulo } from "../../hooks/useTitulo";
 
 export function Favoritos() {
+  useTitulo("Meus favoritos");
   const { favoritos } = useFavorites();
   const dados = useDados();
   const animais = dados.animais.filter((animal) => favoritos.includes(animal.id));
@@ -15,10 +17,10 @@ export function Favoritos() {
 
   return (
     <PageShell>
-      <main className="container">
+      <main id="conteudo" tabIndex={-1} className="container">
         <Panel style={{ marginBottom: "var(--space-5)" }}>
           <SectionTitle
-            as="h2"
+            as="h1"
             icon={Heart}
             title="Meus favoritos"
             subtitle={
@@ -29,6 +31,7 @@ export function Favoritos() {
           />
         </Panel>
         <AnimalGrid
+          nivelTitulo="h2"
           animais={animais}
           emptyTitle="Você ainda não tem favoritos"
           emptyDescription="Clique no coração de um animal para guardá-lo aqui."

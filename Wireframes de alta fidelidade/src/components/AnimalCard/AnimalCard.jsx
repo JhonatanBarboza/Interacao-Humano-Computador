@@ -7,7 +7,7 @@ import { Chip } from "../Chip/Chip";
 import { Button } from "../Button/Button";
 import styles from "./AnimalCard.module.css";
 
-export function AnimalCard({ animal }) {
+export function AnimalCard({ animal, nivel: Titulo = "h3" }) {
   const dados = useDados();
   const abrigo = getAbrigoById(dados, animal.abrigoId);
   const { isFavorito, toggleFavorito } = useFavorites();
@@ -43,7 +43,7 @@ export function AnimalCard({ animal }) {
       </div>
 
       <div className={styles.body}>
-        <h3 className={styles.name}>{animal.nome}</h3>
+        <Titulo className={styles.name}>{animal.nome}</Titulo>
         <div className={styles.meta}>
           <Chip>
             <EspecieIcon size={12} /> {animal.especie}

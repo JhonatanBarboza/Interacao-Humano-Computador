@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
-  ExternalLink,
   HandCoins,
   Home,
   Mail,
@@ -30,6 +29,8 @@ import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { getAbrigoById, getAnimaisPorAbrigo, getPosts, linkTelefone, linkWhatsApp, useDados } from "../../data";
 import { PaginaNaoEncontrada } from "../PaginaNaoEncontrada/PaginaNaoEncontrada";
 import { IconeAjudar } from "../../components/icones";
+import { NovaAba } from "../../components/Navegacao/NovaAba";
+import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./PerfilAbrigo.module.css";
 
 export function PerfilAbrigo() {
@@ -37,6 +38,7 @@ export function PerfilAbrigo() {
   const dados = useDados();
   const carrossel = useRef(null);
   const abrigo = getAbrigoById(dados, id);
+  useTitulo(abrigo?.nome ?? "Abrigo não encontrado");
 
   if (!abrigo) return <PaginaNaoEncontrada />;
 
@@ -48,7 +50,8 @@ export function PerfilAbrigo() {
 
   function rolar(direcao) {
     const el = carrossel.current;
-    el?.scrollBy({ left: direcao * el.clientWidth * 0.8, behavior: "smooth" });
+    const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el?.scrollBy({ left: direcao * el.clientWidth * 0.8, behavior: semMovimento ? "auto" : "smooth" });
   }
 
   const impacto = [
@@ -59,13 +62,13 @@ export function PerfilAbrigo() {
 
   return (
     <PageShell>
-      <main className="container">
+      <main id="conteudo" tabIndex={-1} className="container">
         <section className={styles.hero}>
           <span className={styles.heroIcon} aria-hidden="true">
             <Home size={44} />
           </span>
           <div>
-            <h2 className={styles.heroNome}>{abrigo.nome}</h2>
+            <h1 className={styles.heroNome}>{abrigo.nome}</h1>
             <p className={styles.heroLocal}>
               <MapPin size={16} aria-hidden="true" /> {abrigo.cidade}
             </p>
@@ -87,7 +90,7 @@ export function PerfilAbrigo() {
               <li>
                 <MessageCircle size={15} aria-hidden="true" />{" "}
                 <a href={linkWhatsApp(abrigo.telefone)} target="_blank" rel="noopener noreferrer">
-                  WhatsApp
+                  WhatsApp <NovaAba />
                 </a>
               </li>
               <li>
@@ -97,7 +100,7 @@ export function PerfilAbrigo() {
                 <li>
                   <AtSign size={15} aria-hidden="true" />{" "}
                   <a href={`https://instagram.com/${abrigo.instagram}`} target="_blank" rel="noopener noreferrer">
-                    Instagram: @{abrigo.instagram}
+                    Instagram: @{abrigo.instagram} <NovaAba />
                   </a>
                 </li>
               )}
@@ -112,7 +115,7 @@ export function PerfilAbrigo() {
                   <HandCoins size={18} />
                 </span>
                 <div>
-                  <h4>Doação em dinheiro</h4>
+                  <h3>Doação em dinheiro</h3>
                   <p>Ajude com custos veterinários, ração e manutenção do abrigo.</p>
                 </div>
               </li>
@@ -122,7 +125,7 @@ export function PerfilAbrigo() {
                     <Package size={18} />
                   </span>
                   <div>
-                    <h4>Doação de itens</h4>
+                    <h3>Doação de itens</h3>
                     <p>{abrigo.itensDoacao}</p>
                   </div>
                 </li>
@@ -133,7 +136,7 @@ export function PerfilAbrigo() {
                     <Users size={18} />
                   </span>
                   <div>
-                    <h4>Voluntariado</h4>
+                    <h3>Voluntariado</h3>
                     <p>{abrigo.voluntariado}</p>
                   </div>
                 </li>
@@ -142,11 +145,11 @@ export function PerfilAbrigo() {
             <div className={styles.ajudaAcoes}>
               {abrigo.linkDoacao && (
                 <Button href={abrigo.linkDoacao} target="_blank" rel="noopener noreferrer" block>
-                  <HandCoins size={16} aria-hidden="true" /> Quero doar <ExternalLink size={14} />
+                  <HandCoins size={16} aria-hidden="true" /> Quero doar <NovaAba />
                 </Button>
               )}
               <Button href={linkWhatsApp(abrigo.telefone)} target="_blank" rel="noopener noreferrer" variant="secondary" block>
-                <MessageCircle size={16} /> Quero ser voluntário
+                <MessageCircle size={16} /> Quero ser voluntário <NovaAba />
               </Button>
             </div>
             <p className={styles.nota}>A doação é feita no site da própria instituição.</p>
@@ -188,7 +191,7 @@ export function PerfilAbrigo() {
 
           {adotados.length > 0 && (
             <div className={styles.adotados}>
-              <h4>Já encontraram um lar</h4>
+              <h3>Já encontraram um lar</h3>
               <ul>
                 {adotados.map((a) => (
                   <li key={a.id}>

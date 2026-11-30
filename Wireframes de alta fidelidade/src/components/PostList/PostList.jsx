@@ -42,7 +42,7 @@ export function PostList({ posts, mostrarAbrigo = false, vazio = "Nenhuma public
                   </Link>
                 )}
               </div>
-              <h4 className={styles.titulo}>{post.titulo}</h4>
+              <h3 className={styles.titulo}>{post.titulo}</h3>
               <p className={styles.descricao}>{post.descricao}</p>
             </div>
           </li>

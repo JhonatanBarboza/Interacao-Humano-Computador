@@ -9,6 +9,7 @@ import { FilterChip } from "../../components/FilterChip/FilterChip";
 import { Toast } from "../../components/Toast/Toast";
 import { TIPOS_POST, excluirPost, formatarData, getPosts, salvarPost, useDados } from "../../data";
 import { lerImagemReduzida } from "../../utils/imagem";
+import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./PainelPosts.module.css";
 
 const MAX_FOTOS = 4;
@@ -21,6 +22,7 @@ function hoje() {
 const novoPost = () => ({ tipo: "resgate", titulo: "", data: hoje(), descricao: "", fotos: [] });
 
 function Posts({ abrigo }) {
+  useTitulo("Resgates e eventos");
   const dados = useDados();
   const posts = getPosts(dados, abrigo.id);
   const inputFotos = useRef(null);
@@ -52,7 +54,7 @@ function Posts({ abrigo }) {
   function editar(post) {
     setForm({ ...post, fotos: post.fotos ?? [] });
     setErros({});
-    formRef.current?.scrollIntoView({ behavior: "smooth" });
+    formRef.current?.scrollIntoView();
   }
 
   function excluir(post) {
@@ -91,7 +93,7 @@ function Posts({ abrigo }) {
 
       <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate>
         <div className={styles.formTopo}>
-          <h3>{editando ? "Editar publicação" : "Nova publicação"}</h3>
+          <h2>{editando ? "Editar publicação" : "Nova publicação"}</h2>
           {editando && (
             <Button variant="ghost" size="sm" onClick={() => setForm(novoPost())}>
               Cancelar edição
@@ -166,7 +168,7 @@ function Posts({ abrigo }) {
         </div>
       </form>
 
-      <h3 className={styles.listaTitulo}>Suas publicações ({posts.length})</h3>
+      <h2 className={styles.listaTitulo}>Suas publicações ({posts.length})</h2>
       {posts.length === 0 ? (
         <p className={styles.vazio}>Você ainda não publicou nada.</p>
       ) : (

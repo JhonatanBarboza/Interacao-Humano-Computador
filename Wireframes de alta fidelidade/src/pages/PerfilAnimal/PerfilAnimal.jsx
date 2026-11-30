@@ -30,12 +30,15 @@ import { StatusBadge } from "../../components/StatusBadge/StatusBadge";
 import { SectionTitle } from "../../components/SectionTitle/SectionTitle";
 import { MapaAbrigos } from "../../components/MapaAbrigos/MapaAbrigos";
 import { PaginaNaoEncontrada } from "../PaginaNaoEncontrada/PaginaNaoEncontrada";
+import { NovaAba } from "../../components/Navegacao/NovaAba";
+import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./PerfilAnimal.module.css";
 
 export function PerfilAnimal() {
   const { id } = useParams();
   const dados = useDados();
   const animal = getAnimalById(dados, id);
+  useTitulo(animal?.nome ?? "Animal não encontrado");
   const { isFavorito, toggleFavorito } = useFavorites();
   const [fotoAtual, setFotoAtual] = useState(0);
 
@@ -74,7 +77,7 @@ export function PerfilAnimal() {
 
   return (
     <PageShell>
-      <main className="container">
+      <main id="conteudo" tabIndex={-1} className="container">
         <div className={styles.topGrid}>
           <div className={styles.galeria}>
             <div className={styles.fotoPrincipal}>
@@ -125,7 +128,7 @@ export function PerfilAnimal() {
                 <span className={styles.iconeCirculo} aria-hidden="true">
                   <PawPrint size={20} />
                 </span>
-                <h2 className={styles.nome}>{animal.nome}</h2>
+                <h1 className={styles.nome}>{animal.nome}</h1>
               </div>
               <StatusBadge status={animal.status} variant="full" withDot />
             </Panel>
@@ -226,7 +229,7 @@ export function PerfilAnimal() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <MessageCircle size={16} /> Falar com o abrigo pelo WhatsApp
+              <MessageCircle size={16} /> Falar com o abrigo pelo WhatsApp <NovaAba />
             </Button>
           )}
         </div>
@@ -246,7 +249,7 @@ export function PerfilAnimal() {
                 <Home size={22} />
               </span>
               <div>
-                <h4 className={styles.abrigoNome}>{abrigo.nome}</h4>
+                <h3 className={styles.abrigoNome}>{abrigo.nome}</h3>
                 <p className={styles.abrigoSlogan}>{abrigo.slogan}</p>
                 <ul className={styles.abrigoContato}>
                   <li>

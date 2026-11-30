@@ -4,6 +4,7 @@ import { PainelShell } from "../../components/PainelShell/PainelShell";
 import { PainelCabecalho } from "../../components/PainelShell/PainelCabecalho";
 import { Button } from "../../components/Button/Button";
 import { cadastroIncompleto, getAnimaisPorAbrigo, restaurarDadosIniciais, useDados } from "../../data";
+import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./Painel.module.css";
 
 function motivoIncompleto(animal) {
@@ -12,6 +13,7 @@ function motivoIncompleto(animal) {
 }
 
 export function Painel() {
+  useTitulo("Painel da instituição");
   const dados = useDados();
 
   return (
@@ -58,9 +60,9 @@ export function Painel() {
             </div>
 
             <section className={styles.atencao}>
-              <h3>
+              <h2>
                 <TriangleAlert size={18} aria-hidden="true" /> Cadastros que precisam de atenção
-              </h3>
+              </h2>
               {incompletos.length === 0 ? (
                 <p className={styles.tudoCerto}>Todos os cadastros estão completos. Ótimo trabalho!</p>
               ) : (

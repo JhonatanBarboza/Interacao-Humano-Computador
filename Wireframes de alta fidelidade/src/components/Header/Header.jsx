@@ -16,12 +16,12 @@ export function Header() {
       <NavLink to="/" className={styles.brand}>
         <Logo />
         <span>
-          <h1>Patas que Acolhem</h1>
+          <strong className={styles.nomeSite}>Patas que Acolhem</strong>
           <span className={styles.tagline}>Mais lares. Mais histórias felizes.</span>
         </span>
       </NavLink>
 
-      <nav className={styles.nav}>
+      <nav className={styles.nav} aria-label="Principal">
         <NavLink to="/" end className={navLinkClass}>
           <Home size={16} /> Início
         </NavLink>

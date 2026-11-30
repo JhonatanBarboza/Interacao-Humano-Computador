@@ -1,7 +1,9 @@
 import { Navigate, NavLink, useNavigate } from "react-router-dom";
-import { Building2, ExternalLink, Home, LogOut, Newspaper, PawPrint, Plus } from "lucide-react";
+import { Building2, Home, LogOut, Newspaper, PawPrint, Plus } from "lucide-react";
 import { getAbrigoById, useDados } from "../../data";
 import { Logo } from "../Logo/Logo";
+import { NovaAba } from "../Navegacao/NovaAba";
+import { PularPara } from "../Navegacao/PularPara";
 import { useSessao } from "../../hooks/useSessao";
 import styles from "./PainelShell.module.css";
 
@@ -29,6 +31,7 @@ export function PainelShell({ children }) {
 
   return (
     <div className={styles.shell}>
+      <PularPara />
       <header className={styles.header}>
         <div className={styles.brand}>
           <Logo />
@@ -39,7 +42,7 @@ export function PainelShell({ children }) {
         </div>
         <div className={styles.usuario}>
           <NavLink to={`/abrigo/${abrigo.id}`} target="_blank" className={styles.verPagina}>
-            Ver página pública <ExternalLink size={13} />
+            Ver página pública <NovaAba />
           </NavLink>
           <span className={styles.abrigoNome}>
             <span className={styles.avatar} aria-hidden="true">
@@ -69,7 +72,7 @@ export function PainelShell({ children }) {
           ))}
           <p className={styles.sidebarRodape}>Juntos por mais lares e menos abandono.</p>
         </nav>
-        <main className={styles.conteudo}>{children(abrigo)}</main>
+        <main id="conteudo" tabIndex={-1} className={styles.conteudo}>{children(abrigo)}</main>
       </div>
     </div>
   );
