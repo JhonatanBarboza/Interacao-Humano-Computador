@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Eye, Pencil, PawPrint, Plus, Search, Trash2, TriangleAlert } from "lucide-react";
+import { Check, Eye, Pencil, PawPrint, Plus, Search, Trash2, TriangleAlert } from "lucide-react";
 import { PainelShell } from "../../components/PainelShell/PainelShell";
 import { PainelCabecalho } from "../../components/PainelShell/PainelCabecalho";
 import { Button } from "../../components/Button/Button";
@@ -125,6 +125,7 @@ function ListaAnimais({ abrigo }) {
                     aria-pressed={animal.status === s}
                     onClick={() => animal.status !== s && mudarStatus(animal, s)}
                   >
+                    {animal.status === s && <Check size={14} aria-hidden="true" />}
                     {STATUS_CURTO[s]}
                   </button>
                 ))}

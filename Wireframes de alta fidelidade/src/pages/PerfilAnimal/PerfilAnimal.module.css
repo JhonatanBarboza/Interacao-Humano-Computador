@@ -322,7 +322,7 @@
   align-items: center;
   gap: var(--space-2);
   background: var(--color-terracota-light);
-  color: var(--color-terracota-dark);
+  color: var(--color-accent-text);
   border-radius: var(--radius-sm);
   padding: var(--space-2) var(--space-3);
   margin-bottom: var(--space-3);
@@ -350,12 +350,12 @@
 
 .saudeOk {
   background: var(--color-success-bg);
-  color: var(--color-success);
+  color: var(--color-success-text);
 }
 
 .saudeNao {
   background: var(--color-neutral-bg);
-  color: var(--color-neutral-text);
+  color: var(--color-neutral-strong);
 }
 
 .especiais {
@@ -364,7 +364,7 @@
   gap: var(--space-2);
   margin: var(--space-3) 0 0;
   font-size: var(--text-sm);
-  color: var(--color-warning);
+  color: var(--color-warning-text);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -398,7 +398,7 @@
 .avisoStatus {
   margin: var(--space-5) 0 0;
   background: var(--color-warning-bg);
-  color: #7a5523;
+  color: var(--color-warning-text);
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-5);
   font-weight: var(--font-weight-semibold);
@@ -407,7 +407,7 @@
 .outrosContatos {
   margin: calc(-1 * var(--space-2)) 0 var(--space-5);
   text-align: center;
-  color: #f3ded9;
+  color: var(--color-on-terracota);
   font-size: var(--text-sm);
 }
 

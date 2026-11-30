@@ -17,14 +17,14 @@
 }
 
 .toast svg {
-  color: #9fd3ad;
+  color: var(--color-toast-icon);
   flex-shrink: 0;
 }
 
 .acao {
   border: none;
   background: transparent;
-  color: #f8c9bd;
+  color: var(--color-toast-action);
   font-weight: var(--font-weight-bold);
   text-decoration: underline;
   padding: 0;

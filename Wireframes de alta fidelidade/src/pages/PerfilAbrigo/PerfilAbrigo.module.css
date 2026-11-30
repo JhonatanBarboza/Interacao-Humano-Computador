@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-6);
-  background: linear-gradient(110deg, #5e3229 0%, #8b4a3d 55%, var(--color-sage-dark) 130%);
+  background: linear-gradient(110deg, var(--color-hero-start) 0%, var(--color-hero-mid) 55%, var(--color-sage-dark) 130%);
   color: var(--color-white);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
@@ -36,7 +36,6 @@
 
 .heroSlogan {
   margin: 0;
-  opacity: 0.9;
   font-size: var(--text-md);
 }
 
@@ -202,7 +201,7 @@
   align-items: center;
   gap: var(--space-2);
   background: var(--color-success-bg);
-  color: var(--color-success);
+  color: var(--color-success-text);
   border-radius: var(--radius-pill);
   padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
   font-weight: var(--font-weight-semibold);

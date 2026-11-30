@@ -28,7 +28,7 @@
 .secondary {
   background: transparent;
   border-color: var(--color-terracota);
-  color: var(--color-terracota-dark);
+  color: var(--color-accent-text);
 }
 .secondary:hover {
   background: var(--color-terracota-light);
@@ -36,7 +36,7 @@
 
 .ghost {
   background: transparent;
-  border-color: var(--color-border);
+  border-color: var(--color-border-control);
   color: var(--color-text);
 }
 .ghost:hover {
@@ -45,7 +45,7 @@
 
 .sage {
   background: var(--color-sage);
-  color: #204030;
+  color: var(--color-on-sage);
 }
 .sage:hover {
   background: var(--color-sage-dark);

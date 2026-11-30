@@ -80,21 +80,26 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  color: var(--color-warning);
+  color: var(--color-warning-text);
   font-weight: var(--font-weight-semibold);
   font-size: var(--text-xs);
 }
 
 .status {
   display: flex;
-  border: 1.5px solid var(--color-border);
+  border: 1.5px solid var(--color-border-control);
   border-radius: var(--radius-pill);
   padding: 3px;
   gap: 2px;
 }
 
 .statusBtn {
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  border: 2px solid transparent;
+  min-height: 32px;
   background: transparent;
   border-radius: var(--radius-pill);
   padding: var(--space-1) var(--space-3);
@@ -110,12 +115,12 @@
 
 .statusAtivo.status-disponivel {
   background: var(--color-success-bg);
-  color: var(--color-success);
+  color: var(--color-success-text);
 }
 
 .statusAtivo.status-em_processo {
   background: var(--color-warning-bg);
-  color: var(--color-warning);
+  color: var(--color-warning-text);
 }
 
 .statusAtivo.status-adotado {
@@ -123,7 +128,9 @@
   color: var(--color-text);
 }
 
-.statusAtivo {
+/* A9: além da cor, a opção ativa tem ícone de marcação e borda escura */
+.statusBtn.statusAtivo {
+  border-color: var(--color-border-strong);
   font-weight: var(--font-weight-bold);
 }
 
@@ -136,7 +143,7 @@
   width: 36px;
   height: 36px;
   border-radius: var(--radius-sm);
-  border: 1.5px solid var(--color-border);
+  border: 1.5px solid var(--color-border-control);
   background: var(--color-white);
   color: var(--color-text-muted);
   display: inline-flex;
@@ -150,7 +157,7 @@
 }
 
 .perigo:hover {
-  background: #fbeae6;
+  background: var(--color-error-bg);
 }
 
 @media (max-width: 860px) {

@@ -53,13 +53,13 @@
   background: none;
   padding: 0;
   font-weight: var(--font-weight-bold);
-  color: var(--color-terracota-dark);
+  color: var(--color-accent-text);
   font-size: var(--text-sm);
 }
 
 .sucesso {
   background: var(--color-success-bg);
-  color: var(--color-success);
+  color: var(--color-success-text);
   border-radius: var(--radius-sm);
   padding: var(--space-3);
   font-size: var(--text-sm);
@@ -88,7 +88,7 @@
 }
 
 .demoContas button {
-  border: 1.5px solid var(--color-border);
+  border: 1.5px solid var(--color-border-control);
   background: var(--color-white);
   border-radius: var(--radius-pill);
   padding: var(--space-1) var(--space-3);

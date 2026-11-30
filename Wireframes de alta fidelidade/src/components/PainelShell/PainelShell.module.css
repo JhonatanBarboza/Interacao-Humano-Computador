@@ -34,7 +34,7 @@
   font-size: var(--text-lg);
 }
 
-.brand span {
+.brand div span {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
@@ -63,7 +63,7 @@
   gap: var(--space-1);
   font-size: var(--text-sm);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-terracota-dark);
+  color: var(--color-accent-text);
   text-decoration: underline;
 }
 
@@ -89,7 +89,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  border: 1.5px solid var(--color-border);
+  border: 1.5px solid var(--color-border-control);
   background: transparent;
   border-radius: var(--radius-pill);
   padding: var(--space-1) var(--space-3);
@@ -140,7 +140,7 @@
 
 .ativo {
   background: var(--color-terracota-light);
-  color: var(--color-terracota-dark);
+  color: var(--color-accent-text);
 }
 
 .sidebarRodape {

@@ -76,13 +76,13 @@
   background: var(--color-white);
 }
 .resgate {
-  color: var(--color-terracota-dark);
+  color: var(--color-accent-text);
 }
 .evento {
   color: var(--color-azul-dark);
 }
 .campanha {
-  color: var(--color-success);
+  color: var(--color-success-text);
 }
 
 .abrigo {

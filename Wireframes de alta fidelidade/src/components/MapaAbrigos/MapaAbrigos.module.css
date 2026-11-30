@@ -4,12 +4,12 @@
   height: 100%;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  background-color: #f1efe4;
+  background-color: var(--color-map-bg);
   background-image:
-    linear-gradient(28deg, transparent 47%, #fff 47%, #fff 53%, transparent 53%),
-    linear-gradient(118deg, transparent 48%, #fff 48%, #fff 52%, transparent 52%),
-    linear-gradient(0deg, transparent 96%, #e4e2d6 96%),
-    linear-gradient(90deg, transparent 96%, #e4e2d6 96%);
+    linear-gradient(28deg, transparent 47%, var(--color-map-road) 47%, var(--color-map-road) 53%, transparent 53%),
+    linear-gradient(118deg, transparent 48%, var(--color-map-road) 48%, var(--color-map-road) 52%, transparent 52%),
+    linear-gradient(0deg, transparent 96%, var(--color-border) 96%),
+    linear-gradient(90deg, transparent 96%, var(--color-border) 96%);
   background-size: 100% 100%, 100% 100%, 46px 46px, 46px 46px;
 }
 

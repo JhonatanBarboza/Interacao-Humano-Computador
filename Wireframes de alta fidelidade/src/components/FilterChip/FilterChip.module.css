@@ -1,5 +1,5 @@
 .chip {
-  border: 1.5px solid var(--color-border);
+  border: 1.5px solid var(--color-border-control);
   background: var(--color-white);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
