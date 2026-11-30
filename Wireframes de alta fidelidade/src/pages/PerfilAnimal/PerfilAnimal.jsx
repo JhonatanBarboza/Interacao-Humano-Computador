@@ -64,7 +64,7 @@ export function PerfilAnimal() {
     { label: "Vacinado", ok: animal.vacinado, icon: Syringe },
     { label: "Castrado", ok: animal.castrado, icon: Scissors },
     { label: "Convive com crianças", ok: animal.compativelCriancas, icon: Baby },
-    { label: "Convive com outros pets", ok: animal.compativelPets, icon: PawPrint },
+    { label: "Convive com outros animais", ok: animal.compativelPets, icon: PawPrint },
   ];
 
   function fotoAnterior() {

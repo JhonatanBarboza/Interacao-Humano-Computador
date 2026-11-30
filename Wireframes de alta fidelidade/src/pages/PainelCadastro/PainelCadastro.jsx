@@ -317,7 +317,7 @@ function Formulario({ abrigo, animal }) {
         <summary>Mais informações (opcional) — saúde, temperamento e compatibilidade</summary>
         <div className={styles.opcionaisCorpo}>
           <div className={styles.duas}>
-            <Field label="Raça" htmlFor="raca" hint="Deixe em branco se for SRD / vira-lata.">
+            <Field label="Raça" htmlFor="raca" hint="Deixe em branco se for sem raça definida (vira-lata).">
               <input id="raca" className={controlClass} placeholder="Ex.: Vira-lata" value={form.raca} onChange={(e) => set("raca", e.target.value)} />
             </Field>
             <Field label="Temperamento">
@@ -352,7 +352,7 @@ function Formulario({ abrigo, animal }) {
               </label>
               <label>
                 <input type="checkbox" checked={form.compativelPets} onChange={(e) => set("compativelPets", e.target.checked)} /> Convive bem com
-                outros pets
+                outros animais
               </label>
             </fieldset>
           </div>

@@ -16,6 +16,10 @@
   padding: var(--space-5);
   position: sticky;
   top: var(--space-4);
+  max-height: calc(100vh - 2 * var(--space-4));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .filtrosTitulo {
@@ -80,14 +84,6 @@
   transform: rotate(180deg);
 }
 
-.filtrosAcoes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-border);
-}
-
 .verResultados {
   display: none;
 }
@@ -114,14 +110,48 @@
   border-color: transparent;
 }
 
+.resultados {
+  min-width: 0;
+}
+
 .resultadoHeader {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
   flex-wrap: wrap;
-  margin-bottom: var(--space-4);
-  color: var(--color-white);
+  margin-bottom: var(--space-3);
+  color: var(--color-on-terracota);
   font-size: var(--text-md);
+}
+
+.ordem {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.ordem select {
+  width: auto;
+  max-width: 100%;
+  padding: var(--space-2);
+}
+
+.barraFiltros {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .tagFiltro,
@@ -129,30 +159,85 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  border: none;
+  min-height: 32px;
   border-radius: var(--radius-pill);
   font-weight: var(--font-weight-semibold);
   font-size: var(--text-sm);
 }
 
 .tagFiltro {
+  border: 1.5px solid var(--color-border-control);
   background: var(--color-white);
-  color: var(--color-terracota-dark);
+  color: var(--color-accent-text);
   padding: var(--space-1) var(--space-3);
+  text-align: left;
 }
 
 .limparLink {
+  border: none;
   background: none;
-  color: var(--color-white);
+  color: var(--color-on-terracota);
   text-decoration: underline;
   padding: 0;
 }
 
-.vazioAcoes {
+.vazio {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: var(--space-3);
+}
+
+.vazio h3,
+.vazio p {
+  margin: 0;
+}
+
+.vazio .etiquetas,
+.sugestoes {
   justify-content: center;
+}
+
+.sugestoes {
+  display: flex;
   flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.sugestoes button {
+  white-space: normal;
+}
+
+.conflito {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-weight: var(--font-weight-semibold);
+}
+
+.carregarMais {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.carregarBtn {
+  background: var(--color-white);
+  white-space: normal;
+}
+
+.irNoticias {
+  color: var(--color-on-terracota);
+  font-size: var(--text-sm);
+  text-decoration: underline;
 }
 
 .feed {
@@ -168,6 +253,8 @@
 
   .filtros {
     position: static;
+    max-height: none;
+    overflow: visible;
     padding: var(--space-4) var(--space-5);
   }
 
@@ -209,5 +296,72 @@
 
   .verResultados {
     display: inline-flex;
+  }
+}
+
+/* ---------- Introdução (U4) ---------- */
+
+.intro {
+  color: var(--color-on-terracota);
+  margin-bottom: var(--space-4);
+}
+
+.intro h1 {
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-1);
+}
+
+.intro p {
+  margin: 0;
+}
+
+.intro h1[tabindex="-1"]:focus-visible {
+  outline-color: var(--color-on-terracota);
+  box-shadow: none;
+}
+
+.tipoSelecao {
+  margin-left: auto;
+  padding-left: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+.grupoLabel {
+  width: 100%;
+}
+
+.detalhe {
+  font-weight: var(--font-weight-regular);
+}
+
+.rotulo {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  margin: var(--space-2) 0 var(--space-1);
+}
+
+.raios {
+  margin-top: var(--space-3);
+}
+
+.contador {
+  min-width: 26px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background: var(--color-terracota);
+  color: var(--color-on-terracota);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .intro h1 {
+    font-size: var(--text-xl);
   }
 }

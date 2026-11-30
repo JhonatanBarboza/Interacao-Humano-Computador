@@ -113,6 +113,12 @@ for (const tela of telas) {
     } catch (e) {
       relatorio.estadosSemInteracao.push(`${tela.nome} (${largura}px): ${e.message.split("\n")[0]}`);
     }
+    // imagens com carregamento adiado precisam aparecer no print de página inteira
+    await pagina.evaluate(async () => {
+      const imagens = [...document.images];
+      imagens.forEach((i) => (i.loading = "eager"));
+      await Promise.all(imagens.map((i) => i.decode().catch(() => {})));
+    });
     if (largura === 320) {
       relatorio.larguraDaPaginaEm320[tela.nome] = await pagina.evaluate(() => document.documentElement.scrollWidth);
     }

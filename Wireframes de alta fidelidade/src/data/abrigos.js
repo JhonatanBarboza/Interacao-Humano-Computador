@@ -1,7 +1,7 @@
 /**
  * `distanciaKm` é a distância simulada entre o abrigo e a localização do
- * adotante (fixada no centro de São Carlos — ver LOCALIZACAO_USUARIO em
- * opcoes.js), usada pelo filtro de raio da busca.
+ * adotante quando a origem é o centro de São Carlos (outras origens: ver
+ * distancias.js), usada pelo filtro de raio da busca.
  */
 export const ABRIGOS = [
   {

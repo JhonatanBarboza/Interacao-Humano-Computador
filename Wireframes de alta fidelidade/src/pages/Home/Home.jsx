@@ -1,9 +1,10 @@
-import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Baby,
   Calendar,
   ChevronDown,
+  Dna,
   MapPin,
   Newspaper,
   RotateCcw,
@@ -12,7 +13,6 @@ import {
   VenusAndMars,
   X,
 } from "lucide-react";
-import { IconeEspeciais, IconeEspecie, IconePorte, IconeTemperamento } from "../../components/icones";
 import { PageShell } from "../../components/PageShell/PageShell";
 import { Panel } from "../../components/Panel/Panel";
 import { AnimalGrid } from "../../components/AnimalGrid/AnimalGrid";
@@ -20,68 +20,64 @@ import { FilterChip } from "../../components/FilterChip/FilterChip";
 import { Button } from "../../components/Button/Button";
 import { SectionTitle } from "../../components/SectionTitle/SectionTitle";
 import { PostList } from "../../components/PostList/PostList";
+import { IconeEspeciais, IconeEspecie, IconePorte, IconeTemperamento } from "../../components/icones";
 import { controlClass } from "../../components/Field/controlClass";
-import {
-  FAIXAS_ETARIAS,
-  LOCALIZACAO_USUARIO,
-  PORTES,
-  RAIOS_KM,
-  SEXOS,
-  TEMPERAMENTOS,
-  faixaEtaria,
-  getAbrigoById,
-  getPosts,
-  useDados,
-} from "../../data";
+import { FAIXAS_ETARIAS, PORTES, RAIOS_KM, SEXOS, TEMPERAMENTOS, getAbrigoById, getPosts, useDados } from "../../data";
+import { ORDENS, etiquetasAtivas, lerFiltros, ordenar, passaFiltros, sugestoesDeAjuste } from "../../data/busca";
+import { racaBase } from "../../data/raca";
+import { ORIGENS, distanciaAte, nomeCidade } from "../../data/distancias";
+import { useOrigem } from "../../hooks/useOrigem";
 import { useTitulo } from "../../hooks/useTitulo";
+import { guardarBusca } from "../../hooks/ultimaBusca";
 import styles from "./Home.module.css";
 
 const FILTROS_AVANCADOS = ["sexo", "criancas", "pets", "especiais"];
+const POR_PAGINA = 12;
+/** Quantos cards estavam à mostra em cada busca, para restaurar ao voltar. */
+const visiveisPorBusca = new Map();
 
-function normalizar(texto) {
-  return texto
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
-}
-
-function passaFiltros(animal, abrigo, f) {
-  if (animal.status === "adotado") return false;
-  if (f.especie && animal.especie !== f.especie) return false;
-  if (f.porte && animal.porte !== f.porte) return false;
-  if (f.idade && faixaEtaria(animal.idade) !== f.idade) return false;
-  if (f.temperamento && animal.temperamento !== f.temperamento) return false;
-  if (f.sexo && animal.sexo !== f.sexo) return false;
-  if (f.criancas && !animal.compativelCriancas) return false;
-  if (f.pets && !animal.compativelPets) return false;
-  if (f.especiais && String(animal.necessidadesEspeciais) !== (f.especiais === "sim" ? "true" : "false")) return false;
-  if (f.abrigo && animal.abrigoId !== f.abrigo) return false;
-  if (f.cidade && abrigo?.cidade !== f.cidade) return false;
-  if (f.raio && abrigo && abrigo.distanciaKm > Number(f.raio)) return false;
-  if (f.q) {
-    const alvo = normalizar(`${animal.nome} ${animal.raca}`);
-    if (!alvo.includes(normalizar(f.q.trim()))) return false;
-  }
-  return true;
-}
-
-/** Grupo de chips de seleção única, com a opção "Todos" limpando o filtro. */
-function GrupoFiltro({ icon: Icon, label, opcoes, valor, onChange, todosLabel = "Todos" }) {
+/** Seleção múltipla (caixas): "Todos" limpa o grupo. */
+function GrupoMultiplo({ icon: Icon, label, opcoes, valores, onAlternar, onLimpar, todosLabel = "Todos" }) {
   return (
     <fieldset className={styles.grupo}>
       <legend className={styles.grupoLabel}>
-        <Icon size={16} aria-hidden="true" /> {label}
+        <Icon size={18} aria-hidden="true" /> {label}
+        <span className={styles.tipoSelecao}>várias</span>
       </legend>
       <div className={styles.opcoes}>
-        <FilterChip selected={!valor} onClick={() => onChange("")}>
+        <FilterChip selected={!valores.length} onClick={onLimpar}>
           {todosLabel}
         </FilterChip>
         {opcoes.map((op) => (
-          <FilterChip key={op.valor} selected={valor === op.valor} onClick={() => onChange(op.valor)}>
+          <FilterChip key={op.valor} multiplo selected={valores.includes(op.valor)} onClick={() => onAlternar(op.valor)}>
+            {op.label}
+            {op.detalhe && <span className={styles.detalhe}> ({op.detalhe})</span>}
+          </FilterChip>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Escolha única (marcador redondo). */
+function GrupoUnico({ icon: Icon, label, opcoes, valor, onChange, todosLabel = "Todos", children }) {
+  return (
+    <fieldset className={styles.grupo}>
+      <legend className={styles.grupoLabel}>
+        <Icon size={18} aria-hidden="true" /> {label}
+        <span className={styles.tipoSelecao}>só uma</span>
+      </legend>
+      <div className={styles.opcoes}>
+        <FilterChip exclusivo selected={!valor} onClick={() => onChange("")}>
+          {todosLabel}
+        </FilterChip>
+        {opcoes.map((op) => (
+          <FilterChip exclusivo key={op.valor} selected={valor === op.valor} onClick={() => onChange(op.valor)}>
             {op.label}
           </FilterChip>
         ))}
       </div>
+      {children}
     </fieldset>
   );
 }
@@ -92,36 +88,113 @@ export function Home() {
   useTitulo("Animais para adoção");
   const dados = useDados();
   const [params, setParams] = useSearchParams();
-  const f = Object.fromEntries(params);
+  const [origem, setOrigem] = useOrigem();
+  const f = lerFiltros(params);
+  const busca = params.toString();
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const [avancadosAbertos, setAvancadosAbertos] = useState(() => FILTROS_AVANCADOS.some((k) => f[k]));
+  const [extra, setExtra] = useState({ busca, total: visiveisPorBusca.get(busca) ?? POR_PAGINA });
+  const visiveis = extra.busca === busca ? extra.total : (visiveisPorBusca.get(busca) ?? POR_PAGINA);
+  const focarCard = useRef(null);
+  const lista = useRef(null);
 
-  function setFiltro(chave, valor) {
+  useEffect(() => {
+    guardarBusca(busca ? `?${busca}` : "");
+  }, [busca]);
+
+  useEffect(() => {
+    if (focarCard.current === null) return;
+    lista.current?.querySelectorAll("article")[focarCard.current]?.querySelector("a[data-ver-mais]")?.focus();
+    focarCard.current = null;
+  }, [visiveis]);
+
+  function alterar(mudanca) {
     setParams(
       (atual) => {
         const prox = new URLSearchParams(atual);
-        if (valor) prox.set(chave, valor);
-        else prox.delete(chave);
+        mudanca(prox);
         return prox;
       },
-      { replace: true },
+      { replace: true, preventScrollReset: true },
     );
   }
 
-  function limparFiltros() {
-    setParams({}, { replace: true });
+  const setFiltro = (chave, valor) =>
+    alterar((p) => {
+      if (valor) p.set(chave, valor);
+      else p.delete(chave);
+    });
+
+  const alternar = (chave, valor) =>
+    alterar((p) => {
+      const atuais = p.getAll(chave);
+      p.delete(chave);
+      const novos = atuais.includes(valor) ? atuais.filter((v) => v !== valor) : [...atuais, valor];
+      novos.forEach((v) => p.append(chave, v));
+    });
+
+  const removerEtiqueta = ({ chave, valor }) => (Array.isArray(f[chave]) ? alternar(chave, valor) : setFiltro(chave, ""));
+
+  /** A ordenação é preferência de exibição: "Limpar filtros" não a apaga. */
+  const limparFiltros = () => setParams(f.ordem ? {} : params.has("ordem") ? { ordem: params.get("ordem") } : {}, { replace: true });
+
+  const abrigoDe = (animal) => getAbrigoById(dados, animal.abrigoId);
+  const filtrar = (filtros) => dados.animais.filter((a) => passaFiltros(a, abrigoDe(a), filtros, origem));
+  const ordem = params.get("ordem") ?? "";
+  const resultado = ordenar(filtrar(f), ordem, abrigoDe, origem);
+  const mostrados = resultado.slice(0, visiveis);
+  const restantes = resultado.length - mostrados.length;
+
+  function carregarMais() {
+    const total = visiveis + POR_PAGINA;
+    visiveisPorBusca.set(busca, total);
+    focarCard.current = visiveis;
+    setExtra({ busca, total });
   }
 
-  const resultado = dados.animais.filter((a) => passaFiltros(a, getAbrigoById(dados, a.abrigoId), f));
   const cidades = [...new Set(dados.abrigos.map((a) => a.cidade))];
-  const abrigoFiltrado = f.abrigo ? getAbrigoById(dados, f.abrigo) : null;
-  const temFiltro = params.size > 0;
+  const racas = [...new Set([...dados.animais.filter((a) => a.status !== "adotado").map((a) => racaBase(a.raca)), ...f.raca])].sort(
+    (a, b) => a.localeCompare(b, "pt-BR"),
+  );
+  const etiquetas = etiquetasAtivas(f, dados);
+  const qtdFiltros = etiquetas.filter((e) => e.chave !== "q").length;
   const contagem = resultado.length === 1 ? "1 animal encontrado" : `${resultado.length} animais encontrados`;
+  const sugestoes = resultado.length === 0 ? sugestoesDeAjuste(f, (filtros) => filtrar(filtros).length) : [];
+
+  // H3: cidade e raio que se contradizem recebem uma explicação própria
+  const distanciasDaCidade = f.cidade
+    ? dados.abrigos.filter((a) => a.cidade === f.cidade).map((a) => distanciaAte(a, origem))
+    : [];
+  const maisProximoDaCidade = distanciasDaCidade.every((km) => km !== null) ? Math.min(...distanciasDaCidade) : null;
+  const conflitoDistancia =
+    f.cidade && f.raio && distanciasDaCidade.length > 0 && maisProximoDaCidade !== null && maisProximoDaCidade > Number(f.raio)
+      ? `Os abrigos de ${nomeCidade(f.cidade)} ficam a cerca de ${maisProximoDaCidade} km de ${nomeCidade(origem)} (distância aproximada), fora do limite de ${f.raio} km.`
+      : "";
+
+  const etiquetasRemoviveis = etiquetas.length > 0 && (
+    <ul className={styles.etiquetas} aria-label="Filtros ativos">
+      {etiquetas.map((e) => (
+        <li key={`${e.chave}-${e.valor}`}>
+          <button type="button" className={styles.tagFiltro} onClick={() => removerEtiqueta(e)}>
+            {e.texto}
+            <X size={16} aria-hidden="true" />
+            <span className="sr-only"> — remover filtro</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <PageShell pular={{ alvo: "resultados", children: "Pular para os resultados" }}>
       <main id="conteudo" tabIndex={-1} className="container">
-        <h1 className="sr-only">Animais para adoção</h1>
+        <div className={styles.intro}>
+          <h1>Encontre um animal para adotar</h1>
+          <p>
+            Busque ou use os filtros, abra o perfil em “Ver mais” e fale direto com o abrigo.
+          </p>
+        </div>
+
         <div className={styles.layout}>
           <aside className={[styles.filtros, filtrosAbertos ? styles.filtrosAbertos : ""].join(" ")} aria-label="Filtros">
             <button
@@ -132,6 +205,12 @@ export function Home() {
             >
               <SlidersHorizontal size={18} aria-hidden="true" />
               <span>Filtrar animais</span>
+              {qtdFiltros > 0 && (
+                <span className={styles.contador}>
+                  {qtdFiltros}
+                  <span className="sr-only"> {qtdFiltros === 1 ? "filtro ativo" : "filtros ativos"}</span>
+                </span>
+              )}
               <ChevronDown size={18} className={styles.chevron} aria-hidden="true" />
             </button>
             <h2 className={styles.filtrosTitulo}>
@@ -139,41 +218,73 @@ export function Home() {
             </h2>
 
             <div className={styles.filtrosCorpo}>
-              <GrupoFiltro
+              <GrupoMultiplo
                 icon={IconeEspecie}
                 label="Espécie"
                 opcoes={[
                   { valor: "Cachorro", label: "Cães" },
                   { valor: "Gato", label: "Gatos" },
                 ]}
-                valor={f.especie}
-                onChange={(v) => setFiltro("especie", v)}
+                valores={f.especie}
+                onAlternar={(v) => alternar("especie", v)}
+                onLimpar={() => setFiltro("especie", "")}
               />
-              <GrupoFiltro icon={IconePorte} label="Porte" opcoes={asOpcoes(PORTES)} valor={f.porte} onChange={(v) => setFiltro("porte", v)} />
-              <GrupoFiltro
+              <GrupoMultiplo
+                icon={Dna}
+                label="Raça"
+                todosLabel="Todas"
+                opcoes={asOpcoes(racas)}
+                valores={f.raca}
+                onAlternar={(v) => alternar("raca", v)}
+                onLimpar={() => setFiltro("raca", "")}
+              />
+              <GrupoMultiplo
+                icon={IconePorte}
+                label="Porte"
+                opcoes={asOpcoes(PORTES)}
+                valores={f.porte}
+                onAlternar={(v) => alternar("porte", v)}
+                onLimpar={() => setFiltro("porte", "")}
+              />
+              <GrupoMultiplo
                 icon={Calendar}
                 label="Idade"
                 todosLabel="Todas"
-                opcoes={FAIXAS_ETARIAS.map((x) => ({ valor: x.valor, label: x.label }))}
-                valor={f.idade}
-                onChange={(v) => setFiltro("idade", v)}
+                opcoes={FAIXAS_ETARIAS}
+                valores={f.idade}
+                onAlternar={(v) => alternar("idade", v)}
+                onLimpar={() => setFiltro("idade", "")}
               />
-              <GrupoFiltro
+              <GrupoMultiplo
                 icon={IconeTemperamento}
                 label="Temperamento"
                 opcoes={asOpcoes(TEMPERAMENTOS)}
-                valor={f.temperamento}
-                onChange={(v) => setFiltro("temperamento", v)}
+                valores={f.temperamento}
+                onAlternar={(v) => alternar("temperamento", v)}
+                onLimpar={() => setFiltro("temperamento", "")}
               />
 
               <fieldset className={styles.grupo}>
                 <legend className={styles.grupoLabel}>
-                  <MapPin size={16} aria-hidden="true" /> Localização
+                  <MapPin size={18} aria-hidden="true" /> Localização
                 </legend>
+                <label className={styles.rotulo} htmlFor="filtro-origem">
+                  Estou em
+                </label>
+                <select id="filtro-origem" className={controlClass} value={origem} onChange={(e) => setOrigem(e.target.value)}>
+                  {ORIGENS.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                <label className={styles.rotulo} htmlFor="filtro-cidade">
+                  Cidade do abrigo
+                </label>
                 <select
+                  id="filtro-cidade"
                   className={controlClass}
-                  aria-label="Cidade"
-                  value={f.cidade ?? ""}
+                  value={f.cidade}
                   onChange={(e) => setFiltro("cidade", e.target.value)}
                 >
                   <option value="">Todas as cidades</option>
@@ -183,17 +294,19 @@ export function Home() {
                     </option>
                   ))}
                 </select>
-                <div className={styles.opcoes} style={{ marginTop: "var(--space-3)" }}>
-                  <FilterChip selected={!f.raio} onClick={() => setFiltro("raio", "")}>
+                <div className={[styles.opcoes, styles.raios].join(" ")} role="group" aria-label="Distância máxima aproximada">
+                  <FilterChip exclusivo selected={!f.raio} onClick={() => setFiltro("raio", "")}>
                     Qualquer distância
                   </FilterChip>
                   {RAIOS_KM.map((km) => (
-                    <FilterChip key={km} selected={f.raio === String(km)} onClick={() => setFiltro("raio", String(km))}>
+                    <FilterChip exclusivo key={km} selected={f.raio === String(km)} onClick={() => setFiltro("raio", String(km))}>
                       Até {km} km
                     </FilterChip>
                   ))}
                 </div>
-                <p className={styles.dica}>Distância a partir de: {LOCALIZACAO_USUARIO} (simulada)</p>
+                <p className={styles.dica}>
+                  Distância aproximada a partir do centro de {nomeCidade(origem)}. Valores fixos de demonstração.
+                </p>
               </fieldset>
 
               <button
@@ -208,21 +321,22 @@ export function Home() {
 
               {avancadosAbertos && (
                 <>
-                  <GrupoFiltro icon={VenusAndMars} label="Sexo" opcoes={asOpcoes(SEXOS)} valor={f.sexo} onChange={(v) => setFiltro("sexo", v)} />
+                  <GrupoUnico icon={VenusAndMars} label="Sexo" opcoes={asOpcoes(SEXOS)} valor={f.sexo} onChange={(v) => setFiltro("sexo", v)} />
                   <fieldset className={styles.grupo}>
                     <legend className={styles.grupoLabel}>
-                      <Baby size={16} aria-hidden="true" /> Compatibilidade
+                      <Baby size={18} aria-hidden="true" /> Convivência
+                      <span className={styles.tipoSelecao}>várias</span>
                     </legend>
                     <div className={styles.opcoes}>
-                      <FilterChip selected={!!f.criancas} onClick={() => setFiltro("criancas", f.criancas ? "" : "1")}>
+                      <FilterChip multiplo selected={!!f.criancas} onClick={() => setFiltro("criancas", f.criancas ? "" : "1")}>
                         Convive com crianças
                       </FilterChip>
-                      <FilterChip selected={!!f.pets} onClick={() => setFiltro("pets", f.pets ? "" : "1")}>
-                        Convive com outros pets
+                      <FilterChip multiplo selected={!!f.pets} onClick={() => setFiltro("pets", f.pets ? "" : "1")}>
+                        Convive com outros animais
                       </FilterChip>
                     </div>
                   </fieldset>
-                  <GrupoFiltro
+                  <GrupoUnico
                     icon={IconeEspeciais}
                     label="Necessidades especiais"
                     todosLabel="Indiferente"
@@ -236,18 +350,13 @@ export function Home() {
                 </>
               )}
 
-              <div className={styles.filtrosAcoes}>
-                <Button variant="primary" block className={styles.verResultados} onClick={() => setFiltrosAbertos(false)}>
-                  Ver {contagem}
-                </Button>
-                <Button variant="ghost" block onClick={limparFiltros} disabled={!temFiltro}>
-                  <RotateCcw size={15} /> Limpar filtros
-                </Button>
-              </div>
+              <Button variant="primary" block className={styles.verResultados} onClick={() => setFiltrosAbertos(false)}>
+                Ver {contagem}
+              </Button>
             </div>
           </aside>
 
-          <section id="resultados" tabIndex={-1} aria-labelledby="titulo-resultados">
+          <section id="resultados" tabIndex={-1} aria-labelledby="titulo-resultados" className={styles.resultados}>
             <h2 id="titulo-resultados" className="sr-only">
               Resultados
             </h2>
@@ -256,56 +365,94 @@ export function Home() {
               <input
                 type="search"
                 className={[controlClass, styles.buscaInput].join(" ")}
-                placeholder="Buscar por nome ou raça (ex.: Thor, vira-lata...)"
+                placeholder="Nome ou raça (ex.: Thor, vira-lata)"
                 aria-label="Buscar por nome ou raça"
-                value={f.q ?? ""}
+                value={f.q}
                 onChange={(e) => setFiltro("q", e.target.value)}
               />
             </div>
 
             <div className={styles.resultadoHeader}>
               <strong aria-live="polite">{contagem}</strong>
-              {abrigoFiltrado && (
-                <button type="button" className={styles.tagFiltro} onClick={() => setFiltro("abrigo", "")}>
-                  {abrigoFiltrado.nome} <X size={14} aria-label="Remover filtro de abrigo" />
-                </button>
-              )}
-              {temFiltro && (
-                <button type="button" className={styles.limparLink} onClick={limparFiltros}>
-                  <RotateCcw size={14} /> Limpar filtros
-                </button>
-              )}
+              <label className={styles.ordem}>
+                Ordenar por
+                <select className={controlClass} value={ordem} onChange={(e) => setFiltro("ordem", e.target.value)}>
+                  {ORDENS.map((o) => (
+                    <option key={o.valor} value={o.valor}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
 
-            <AnimalGrid
-              animais={resultado}
-              colunas={2}
-              emptyTitle="Nenhum animal encontrado com esses filtros"
-              emptyDescription={
-                f.raio ? "Tente ampliar a distância ou remover alguns filtros." : "Tente remover alguns filtros ou buscar por outro nome."
-              }
-              emptyAction={
-                <div className={styles.vazioAcoes}>
-                  {f.raio && (
-                    <Button variant="secondary" onClick={() => setFiltro("raio", "")}>
-                      Buscar em qualquer distância
+            {resultado.length > 0 && etiquetas.length > 0 && (
+              <div className={styles.barraFiltros}>
+                {etiquetasRemoviveis}
+                <button type="button" className={styles.limparLink} onClick={limparFiltros}>
+                  <RotateCcw size={16} aria-hidden="true" /> Limpar filtros
+                </button>
+              </div>
+            )}
+
+            {resultado.length === 0 ? (
+              <Panel className={styles.vazio}>
+                <h3>Nenhum animal encontrado com esses filtros</h3>
+                {conflitoDistancia && (
+                  <div className={styles.conflito}>
+                    <p>{conflitoDistancia}</p>
+                    <Button variant="secondary" size="sm" onClick={() => setFiltro("raio", "")}>
+                      Remover o limite de distância
                     </Button>
-                  )}
+                  </div>
+                )}
+                {etiquetas.length > 0 && (
+                  <>
+                    <p>Filtros ativos (toque para remover):</p>
+                    {etiquetasRemoviveis}
+                  </>
+                )}
+                {sugestoes.length > 0 && (
+                  <>
+                    <p>O que ajustar:</p>
+                    <ul className={styles.sugestoes}>
+                      {sugestoes.map((s) => (
+                        <li key={s.chave}>
+                          <Button variant="ghost" size="sm" onClick={() => setFiltro(s.chave, "")}>
+                            Retirar {s.nome}: {s.total} {s.total === 1 ? "animal" : "animais"}
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {etiquetas.length > 0 && (
                   <Button onClick={limparFiltros}>
-                    <RotateCcw size={15} /> Limpar filtros
+                    <RotateCcw size={16} aria-hidden="true" /> Limpar filtros
                   </Button>
-                </div>
-              }
-            />
+                )}
+              </Panel>
+            ) : (
+              <div ref={lista}>
+                <AnimalGrid animais={mostrados} colunas={2} />
+              </div>
+            )}
+
+            {restantes > 0 && (
+              <div className={styles.carregarMais}>
+                <Button variant="secondary" className={styles.carregarBtn} onClick={carregarMais}>
+                  Carregar mais ({Math.min(restantes, POR_PAGINA)} de {restantes} restantes)
+                </Button>
+                <Link to="#noticias" className={styles.irNoticias}>
+                  Ir para os resgates e eventos
+                </Link>
+              </div>
+            )}
           </section>
         </div>
 
-        <Panel className={styles.feed}>
-          <SectionTitle
-            icon={Newspaper}
-            title="Últimos resgates e eventos"
-            subtitle="Novidades de todos os abrigos parceiros"
-          />
+        <Panel className={styles.feed} id="noticias">
+          <SectionTitle icon={Newspaper} title="Últimos resgates e eventos" subtitle="Novidades de todos os abrigos parceiros" />
           <PostList posts={getPosts(dados).slice(0, 4)} mostrarAbrigo />
         </Panel>
       </main>
