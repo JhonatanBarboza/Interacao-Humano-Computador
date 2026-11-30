@@ -21,6 +21,7 @@ import {
 } from "../../data";
 import { lerImagemReduzida } from "../../utils/imagem";
 import { useTitulo } from "../../hooks/useTitulo";
+import { avisar } from "../../hooks/avisos";
 import styles from "./PainelCadastro.module.css";
 
 const MAX_FOTOS = 6;
@@ -138,9 +139,8 @@ function Formulario({ abrigo, animal }) {
       setErroSalvar("Não foi possível salvar: o armazenamento do navegador está cheio. Tente remover algumas fotos.");
       return;
     }
-    navigate("/painel/animais", {
-      state: { toast: { mensagem: editando ? `Alterações em ${salvo.nome} salvas.` : `${salvo.nome} foi cadastrado e já aparece na busca!` } },
-    });
+    avisar({ mensagem: editando ? `Alterações em ${salvo.nome} salvas.` : `${salvo.nome} foi cadastrado e já aparece na busca!` });
+    navigate("/painel/animais");
   }
 
   const qtdErros = Object.values(erros).filter(Boolean).length;

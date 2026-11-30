@@ -1,0 +1,15 @@
+.atalhos {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.sugestoes {
+  margin-top: var(--space-6);
+}
+
+.sugestoes > h2 {
+  color: var(--color-on-terracota);
+  font-size: var(--text-xl);
+}

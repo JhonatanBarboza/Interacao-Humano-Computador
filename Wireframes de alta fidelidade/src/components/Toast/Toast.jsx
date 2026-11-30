@@ -1,35 +1,67 @@
-import { useEffect } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { CircleAlert, CircleCheck, X } from "lucide-react";
+import { fecharAviso, useAviso } from "../../hooks/avisos";
 import styles from "./Toast.module.css";
 
 /**
- * Aviso temporário de confirmação (feedback de ações do painel).
- * `acao` opcional ({ label, onClick }) — usado para "Desfazer".
+ * Região única de avisos. Ela existe no DOM o tempo todo, para o leitor de tela
+ * anunciar o conteúdo que entra nela.
  */
-export function Toast({ mensagem, acao, onClose, duracao = 5000 }) {
-  useEffect(() => {
-    if (!mensagem) return undefined;
-    const t = setTimeout(onClose, duracao);
-    return () => clearTimeout(t);
-  }, [mensagem, onClose, duracao]);
+export function Avisos() {
+  const aviso = useAviso();
+  const botaoAcao = useRef(null);
+  const veioDe = useRef(null);
 
-  if (!mensagem) return null;
+  useEffect(() => {
+    document.body.classList.toggle("com-aviso", !!aviso);
+    // se o item que tinha o foco sumiu (ex.: card removido dos favoritos), o foco vai para "Desfazer"
+    if (aviso?.acao && document.activeElement === document.body) botaoAcao.current?.focus({ preventScroll: true });
+  }, [aviso]);
+
+  function encerrar() {
+    fecharAviso();
+    const destino = veioDe.current?.isConnected ? veioDe.current : document.querySelector("h1");
+    if (destino && !destino.hasAttribute("tabindex") && destino.tagName === "H1") destino.setAttribute("tabindex", "-1");
+    destino?.focus({ preventScroll: true });
+  }
+
+  const Icone = aviso?.erro ? CircleAlert : CircleCheck;
 
   return (
-    <div className={styles.toast} role="status">
-      <CheckCircle2 size={18} aria-hidden="true" />
-      <span>{mensagem}</span>
-      {acao && (
-        <button
-          type="button"
-          className={styles.acao}
-          onClick={() => {
-            acao.onClick();
-            onClose();
-          }}
-        >
-          {acao.label}
-        </button>
+    <div
+      className={styles.regiao}
+      onFocus={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) veioDe.current = e.relatedTarget;
+      }}
+      onKeyDown={(e) => e.key === "Escape" && encerrar()}
+    >
+      <div role="status" aria-live="polite" aria-atomic="true" className={styles.anuncio}>
+        {aviso && (
+          <p key={aviso.id}>
+            <Icone size={20} aria-hidden="true" />
+            <span>{aviso.mensagem}</span>
+          </p>
+        )}
+      </div>
+      {aviso && (
+        <>
+          {aviso.acao && (
+            <button
+              ref={botaoAcao}
+              type="button"
+              className={styles.acao}
+              onClick={() => {
+                aviso.acao.onClick();
+                encerrar();
+              }}
+            >
+              {aviso.acao.label}
+            </button>
+          )}
+          <button type="button" className={styles.fechar} onClick={encerrar} aria-label="Fechar aviso">
+            <X size={18} aria-hidden="true" />
+          </button>
+        </>
       )}
     </div>
   );

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { ImagePlus, Pencil, Send, Trash2, X } from "lucide-react";
 import { PainelShell } from "../../components/PainelShell/PainelShell";
 import { PainelCabecalho } from "../../components/PainelShell/PainelCabecalho";
@@ -6,7 +6,7 @@ import { Button } from "../../components/Button/Button";
 import { Field } from "../../components/Field/Field";
 import { controlClass } from "../../components/Field/controlClass";
 import { FilterChip } from "../../components/FilterChip/FilterChip";
-import { Toast } from "../../components/Toast/Toast";
+import { avisar } from "../../hooks/avisos";
 import { TIPOS_POST, excluirPost, formatarData, getPosts, salvarPost, useDados } from "../../data";
 import { lerImagemReduzida } from "../../utils/imagem";
 import { useTitulo } from "../../hooks/useTitulo";
@@ -29,8 +29,6 @@ function Posts({ abrigo }) {
   const formRef = useRef(null);
   const [form, setForm] = useState(novoPost);
   const [erros, setErros] = useState({});
-  const [toast, setToast] = useState(null);
-  const fecharToast = useCallback(() => setToast(null), []);
   const editando = !!form.id;
 
   function set(campo, valor) {
@@ -61,7 +59,7 @@ function Posts({ abrigo }) {
     if (!window.confirm(`Excluir a publicação “${post.titulo}”?`)) return;
     excluirPost(post.id);
     if (form.id === post.id) setForm(novoPost());
-    setToast({ mensagem: "Publicação excluída.", acao: { label: "Desfazer", onClick: () => salvarPost(post) } });
+    avisar({ mensagem: "Publicação excluída.", acao: { label: "Desfazer", onClick: () => salvarPost(post) } });
   }
 
   function handleSubmit(ev) {
@@ -80,7 +78,7 @@ function Posts({ abrigo }) {
       setErros({ descricao: "Não foi possível salvar: armazenamento do navegador cheio. Remova algumas fotos." });
       return;
     }
-    setToast({ mensagem: editando ? "Publicação atualizada." : "Publicado! Já aparece no feed da plataforma e na sua página." });
+    avisar({ mensagem: editando ? "Publicação atualizada." : "Publicado! Já aparece no feed da plataforma e na sua página." });
     setForm(novoPost());
   }
 
@@ -194,8 +192,6 @@ function Posts({ abrigo }) {
           ))}
         </ul>
       )}
-
-      <Toast mensagem={toast?.mensagem} acao={toast?.acao} onClose={fecharToast} />
     </>
   );
 }

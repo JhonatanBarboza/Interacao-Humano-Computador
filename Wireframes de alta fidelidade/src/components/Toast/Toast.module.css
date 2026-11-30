@@ -1,31 +1,63 @@
-.toast {
+.regiao {
   position: fixed;
   left: 50%;
-  bottom: var(--space-6);
+  bottom: var(--space-4);
   transform: translateX(-50%);
   z-index: 50;
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: var(--space-3);
-  background: var(--color-text);
-  color: var(--color-white);
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-lg);
-  font-weight: var(--font-weight-semibold);
-  max-width: calc(100vw - 2rem);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-3));
 }
 
-.toast svg {
+/* vazia, a região continua no DOM, mas não aparece nem intercepta cliques */
+.regiao:has(.anuncio:not(:empty)) {
+  background: var(--color-text);
+  color: var(--color-white);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.anuncio {
+  min-width: 0;
+}
+
+.anuncio p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.anuncio svg {
   color: var(--color-toast-icon);
   flex-shrink: 0;
 }
 
-.acao {
+.acao,
+.fechar {
+  min-height: 36px;
+  min-width: 36px;
   border: none;
   background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.acao {
   color: var(--color-toast-action);
   font-weight: var(--font-weight-bold);
   text-decoration: underline;
-  padding: 0;
+  padding: 0 var(--space-2);
+}
+
+.fechar {
+  color: var(--color-white);
+  border-radius: 50%;
 }

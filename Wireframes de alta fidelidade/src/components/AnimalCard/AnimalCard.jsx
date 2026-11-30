@@ -39,7 +39,7 @@ export function AnimalCard({ animal, nivel: Titulo = "h3" }) {
           title={fav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
           onClick={(e) => {
             e.preventDefault();
-            toggleFavorito(animal.id);
+            toggleFavorito(animal);
           }}
         >
           <Heart size={18} fill={fav ? "currentColor" : "none"} />

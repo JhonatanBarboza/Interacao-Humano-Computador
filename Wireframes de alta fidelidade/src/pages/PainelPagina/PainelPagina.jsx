@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { Save } from "lucide-react";
 import { NovaAba } from "../../components/Navegacao/NovaAba";
 import { PainelShell } from "../../components/PainelShell/PainelShell";
@@ -6,7 +6,7 @@ import { PainelCabecalho } from "../../components/PainelShell/PainelCabecalho";
 import { Button } from "../../components/Button/Button";
 import { Field } from "../../components/Field/Field";
 import { controlClass } from "../../components/Field/controlClass";
-import { Toast } from "../../components/Toast/Toast";
+import { avisar } from "../../hooks/avisos";
 import { salvarAbrigo } from "../../data";
 import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./PainelPagina.module.css";
@@ -17,8 +17,6 @@ function FormPagina({ abrigo }) {
   useTitulo("Página institucional");
   const [form, setForm] = useState(abrigo);
   const [erros, setErros] = useState({});
-  const [toast, setToast] = useState(null);
-  const fecharToast = useCallback(() => setToast(null), []);
   const alterado = JSON.stringify(form) !== JSON.stringify(abrigo);
 
   function set(campo, valor) {
@@ -44,7 +42,7 @@ function FormPagina({ abrigo }) {
     const normalizado = { ...form, instagram: (form.instagram ?? "").replace(/^@/, "").trim() };
     salvarAbrigo(normalizado);
     setForm(normalizado);
-    setToast({ mensagem: "Página institucional atualizada." });
+    avisar({ mensagem: "Página institucional atualizada." });
   }
 
   const input = (campo, props = {}) => (
@@ -149,8 +147,6 @@ function FormPagina({ abrigo }) {
           <Save size={16} /> Salvar página
         </Button>
       </div>
-
-      <Toast mensagem={toast?.mensagem} onClose={fecharToast} />
     </form>
   );
 }
