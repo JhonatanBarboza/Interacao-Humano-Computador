@@ -18,9 +18,11 @@
   --color-sage-dark: #8aa695;
 
   --color-text: #3d3d3a;
-  --color-text-muted: #6b6b64;
+  --color-text-muted: #55554f; /* A4: 6,02:1 na areia */
   --color-white: #ffffff;
-  --color-border: #e4e2d6;
+  --color-border: #e4e2d6; /* só divisórias decorativas */
+  --color-border-control: #8a887c; /* A8: campos e controles, 3,56:1 no branco */
+  --color-border-strong: var(--color-text); /* A9: opção ativa */
 
   --color-success: #4c8c5f;
   --color-success-bg: #e2f0e5;
@@ -28,6 +30,24 @@
   --color-warning-bg: #f5ead4;
   --color-neutral-text: #7a7a72;
   --color-neutral-bg: #eeeee6;
+  /* variantes para TEXTO (4,5:1 ou mais); as cores acima ficam para marcas e fundos */
+  --color-success-text: #2f6b42; /* A1: 5,40:1 no verde claro */
+  --color-warning-text: #7a5418; /* A2: 5,66:1 no bege */
+  --color-neutral-strong: #5c5c55; /* A3: 5,78:1 no cinza claro */
+  --color-accent-text: #85463a; /* A5: 5,50:1 no rosa, 5,75:1 na areia */
+  --color-on-terracota: #ffffff; /* A6: sem opacidade, 5,58:1 */
+
+  --color-error-bg: #fbeae6;
+  --color-field-error-bg: #fdf6f4;
+  --color-on-sage: #204030;
+  --color-photo-bg: #eeeee6; /* fundo neutro atrás de fotos inteiras */
+  --color-overlay: rgba(30, 30, 28, 0.6);
+  --color-toast-icon: #9fd3ad;
+  --color-toast-action: #f8c9bd;
+  --color-map-bg: #f1efe4;
+  --color-map-road: #ffffff;
+  --color-hero-start: #5e3229;
+  --color-hero-mid: #8b4a3d;
 
   /* acentos suaves — usados nos ícones de dados do perfil do animal */
   --color-rosa-light: #f7dde3;
@@ -45,11 +65,14 @@
 
   /* ---------- Tipografia ---------- */
   --font-heading: Georgia, Cambria, "Times New Roman", serif;
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* A11: fonte do sistema, de propósito. "Inter" era declarada sem ser carregada,
+     e a aparência mudava conforme o computador. Sem arquivo de fonte para baixar. */
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  --text-xs: 0.75rem;    /* 12px — legendas, metadados */
-  --text-sm: 0.8125rem;  /* 13px — texto secundário */
-  --text-base: 0.875rem; /* 14px — corpo padrão */
+  /* A10/H37: nenhuma informação abaixo de 14px; corpo em 16px */
+  --text-xs: 0.875rem;   /* 14px — legendas, metadados, selos */
+  --text-sm: 0.875rem;   /* 14px — texto secundário */
+  --text-base: 1rem;     /* 16px — corpo padrão */
   --text-md: 1rem;       /* 16px — corpo destacado */
   --text-lg: 1.125rem;   /* 18px — subtítulos */
   --text-xl: 1.25rem;    /* 20px — títulos de card/seção */

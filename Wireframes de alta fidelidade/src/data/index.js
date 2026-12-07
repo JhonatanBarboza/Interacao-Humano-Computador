@@ -1,6 +1,7 @@
 export { STATUS_LABEL, STATUS_BADGE_TONE } from "./animais";
 export { TIPOS_POST } from "./posts";
 export * from "./opcoes";
+export { cadastroIncompleto, pendencias } from "./regras";
 export {
   useDados,
   salvarAnimal,
@@ -37,24 +38,18 @@ export function getPosts(dados, abrigoId) {
     .sort((a, b) => (a.data < b.data ? 1 : -1));
 }
 
-const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-
-/** "2026-04-12" → { dia: "12", mes: "Abr", completa: "12 Abr 2026" } */
+/** "2026-04-12" → "12/04/2026" (H32) */
 export function formatarData(iso) {
-  const [ano, mes, dia] = iso.split("-");
-  const nomeMes = MESES[Number(mes) - 1];
-  return { dia, mes: nomeMes, completa: `${dia} ${nomeMes} ${ano}` };
+  const [ano, mes, dia] = String(iso ?? "").split("-");
+  return dia ? `${dia}/${mes}/${ano}` : "";
 }
 
-export function linkWhatsApp(telefone) {
-  return `https://wa.me/55${telefone.replace(/\D/g, "")}`;
+export function linkWhatsApp(telefone, mensagem) {
+  const texto = mensagem ? `?text=${encodeURIComponent(mensagem)}` : "";
+  return `https://wa.me/55${String(telefone ?? "").replace(/\D/g, "")}${texto}`;
 }
 
 export function linkTelefone(telefone) {
   return `tel:+55${telefone.replace(/\D/g, "")}`;
 }
 
-/** Cadastro sem foto ou com descrição muito curta — sinalizado no painel. */
-export function cadastroIncompleto(animal) {
-  return !animal.fotos?.length || (animal.descricao ?? "").trim().length < 60;
-}

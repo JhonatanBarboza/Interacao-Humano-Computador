@@ -21,15 +21,7 @@
   margin-bottom: var(--space-6);
 }
 
-.mark {
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
-  background: var(--color-terracota);
-  color: var(--color-white);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.brand > span {
   margin-bottom: var(--space-3);
 }
 
@@ -44,22 +36,28 @@
 
 .linha {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
   margin: calc(-1 * var(--space-2)) 0 var(--space-4);
 }
 
 .link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 28px;
   border: none;
   background: none;
   padding: 0;
   font-weight: var(--font-weight-bold);
-  color: var(--color-terracota-dark);
+  color: var(--color-accent-text);
   font-size: var(--text-sm);
 }
 
 .sucesso {
   background: var(--color-success-bg);
-  color: var(--color-success);
+  color: var(--color-success-text);
   border-radius: var(--radius-sm);
   padding: var(--space-3);
   font-size: var(--text-sm);
@@ -88,7 +86,7 @@
 }
 
 .demoContas button {
-  border: 1.5px solid var(--color-border);
+  border: 1.5px solid var(--color-border-control);
   background: var(--color-white);
   border-radius: var(--radius-pill);
   padding: var(--space-1) var(--space-3);
@@ -105,4 +103,30 @@
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+.novo {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.novo h2 {
+  font-size: var(--text-lg);
+}
+
+.novo p {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.demoContas button {
+  min-height: 32px;
+}
+
+@media (max-width: 420px) {
+  .card {
+    padding: var(--space-5);
+  }
 }

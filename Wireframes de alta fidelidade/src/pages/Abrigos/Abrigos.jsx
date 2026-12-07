@@ -10,28 +10,33 @@ import { MapaAbrigos } from "../../components/MapaAbrigos/MapaAbrigos";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { controlClass } from "../../components/Field/controlClass";
 import { useSessao } from "../../hooks/useSessao";
-import { LOCALIZACAO_USUARIO, RAIOS_KM, getAnimaisPorAbrigo, useDados } from "../../data";
+import { RAIOS_KM, getAnimaisPorAbrigo, useDados } from "../../data";
+import { ORIGENS, dentroDoRaio, distanciaAte, nomeCidade, textoDistancia } from "../../data/distancias";
+import { useOrigem } from "../../hooks/useOrigem";
+import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./Abrigos.module.css";
 
 export function Abrigos() {
+  useTitulo("Abrigos participantes");
   const dados = useDados();
   const { abrigoId } = useSessao();
   const [cidade, setCidade] = useState("");
   const [raio, setRaio] = useState(0);
   const [ativoId, setAtivoId] = useState(null);
+  const [origem, setOrigem] = useOrigem();
 
   const cidades = [...new Set(dados.abrigos.map((a) => a.cidade))];
   const abrigos = dados.abrigos
-    .filter((a) => (!cidade || a.cidade === cidade) && (!raio || a.distanciaKm <= raio))
-    .sort((a, b) => a.distanciaKm - b.distanciaKm);
+    .filter((a) => (!cidade || a.cidade === cidade) && dentroDoRaio(a, origem, raio))
+    .sort((a, b) => (distanciaAte(a, origem) ?? Infinity) - (distanciaAte(b, origem) ?? Infinity));
 
   return (
     <PageShell>
-      <main className="container">
+      <main id="conteudo" tabIndex={-1} className="container">
         <Panel className={styles.topo}>
           <div className={styles.cabecalho}>
             <SectionTitle
-              as="h2"
+              as="h1"
               icon={Building2}
               title="Abrigos participantes"
               subtitle="Encontre ONGs e abrigos perto de você, conheça o trabalho deles e descubra como ajudar."
@@ -43,6 +48,16 @@ export function Abrigos() {
             </div>
           </div>
           <div className={styles.filtros}>
+            <label className={styles.origem}>
+              Estou em
+              <select className={controlClass} value={origem} onChange={(e) => setOrigem(e.target.value)}>
+                {ORIGENS.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </label>
             <select className={controlClass} aria-label="Filtrar por cidade" value={cidade} onChange={(e) => setCidade(e.target.value)}>
               <option value="">Todas as cidades</option>
               {cidades.map((c) => (
@@ -52,17 +67,19 @@ export function Abrigos() {
               ))}
             </select>
             <div className={styles.raios} role="group" aria-label="Raio de distância">
-              <FilterChip selected={!raio} onClick={() => setRaio(0)}>
+              <FilterChip exclusivo selected={!raio} onClick={() => setRaio(0)}>
                 Qualquer distância
               </FilterChip>
               {RAIOS_KM.map((km) => (
-                <FilterChip key={km} selected={raio === km} onClick={() => setRaio(km)}>
+                <FilterChip exclusivo key={km} selected={raio === km} onClick={() => setRaio(km)}>
                   Até {km} km
                 </FilterChip>
               ))}
             </div>
           </div>
-          <p className={styles.dica}>Distâncias a partir de: {LOCALIZACAO_USUARIO} (simulada)</p>
+          <p className={styles.dica}>
+            Distâncias aproximadas a partir do centro de {nomeCidade(origem)}. Valores fixos de demonstração.
+          </p>
         </Panel>
 
         <div className={styles.layout}>
@@ -74,7 +91,11 @@ export function Abrigos() {
             {abrigos.length === 0 && (
               <EmptyState
                 title="Nenhum abrigo nessa região"
-                description="Tente ampliar o raio de distância ou escolher outra cidade."
+                description={
+                  cidade && raio
+                    ? `Não há abrigo de ${nomeCidade(cidade)} a até ${raio} km de ${nomeCidade(origem)} (distância aproximada). Amplie a distância ou escolha outra cidade.`
+                    : "Tente ampliar o raio de distância ou escolher outra cidade."
+                }
                 action={
                   <Button
                     onClick={() => {
@@ -93,11 +114,14 @@ export function Abrigos() {
                 <li
                   key={abrigo.id}
                   className={[styles.item, abrigo.id === ativoId ? styles.itemAtivo : ""].join(" ")}
+                  data-abrigo-item
                   onMouseEnter={() => setAtivoId(abrigo.id)}
+                  onFocus={() => setAtivoId(abrigo.id)}
+                  onClick={() => setAtivoId(abrigo.id)}
                 >
-                  <h3 className={styles.itemNome}>{abrigo.nome}</h3>
+                  <h2 className={styles.itemNome}>{abrigo.nome}</h2>
                   <p className={styles.itemLocal}>
-                    <MapPin size={14} aria-hidden="true" /> {abrigo.cidade} · a {abrigo.distanciaKm} km
+                    <MapPin size={14} aria-hidden="true" /> {abrigo.cidade} · distância aproximada: {textoDistancia(distanciaAte(abrigo, origem))}
                   </p>
                   <p className={styles.itemSlogan}>{abrigo.slogan}</p>
                   <div className={styles.itemRodape}>

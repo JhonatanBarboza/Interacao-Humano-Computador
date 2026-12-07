@@ -1,22 +1,38 @@
-import { useCallback, useState } from "react";
-import { ExternalLink, Save } from "lucide-react";
+import { useState } from "react";
+import { Save } from "lucide-react";
+import { NovaAba } from "../../components/Navegacao/NovaAba";
 import { PainelShell } from "../../components/PainelShell/PainelShell";
 import { PainelCabecalho } from "../../components/PainelShell/PainelCabecalho";
 import { Button } from "../../components/Button/Button";
 import { Field } from "../../components/Field/Field";
 import { controlClass } from "../../components/Field/controlClass";
-import { Toast } from "../../components/Toast/Toast";
+import { avisar } from "../../hooks/avisos";
 import { salvarAbrigo } from "../../data";
+import { mascararTelefone, telefoneValido } from "../../utils/formatos";
+import { PERDER_ALTERACOES, confirmar } from "../../hooks/confirmar";
+import { useAlteracoesNaoSalvas } from "../../hooks/useAlteracoesNaoSalvas";
+import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./PainelPagina.module.css";
 
 const OBRIGATORIOS = { nome: "Informe o nome da instituição.", sobre: "Conte um pouco sobre a instituição.", telefone: "Informe um telefone/WhatsApp para contato." };
 
 function FormPagina({ abrigo }) {
+  useTitulo("Página institucional");
   const [form, setForm] = useState(abrigo);
   const [erros, setErros] = useState({});
-  const [toast, setToast] = useState(null);
-  const fecharToast = useCallback(() => setToast(null), []);
+  const [erroSalvar, setErroSalvar] = useState("");
   const alterado = JSON.stringify(form) !== JSON.stringify(abrigo);
+  useAlteracoesNaoSalvas(alterado);
+
+  // H28: descartar devolve o formulário ao estado salvo, inclusive sem erros
+  async function descartar() {
+    if (!(await confirmar(PERDER_ALTERACOES))) return;
+    setForm(abrigo);
+    setErros({});
+    setErroSalvar("");
+    document.querySelector("h1")?.setAttribute("tabindex", "-1");
+    document.querySelector("h1")?.focus();
+  }
 
   function set(campo, valor) {
     setForm((f) => ({ ...f, [campo]: valor }));
@@ -29,8 +45,10 @@ function FormPagina({ abrigo }) {
 
   function handleSubmit(ev) {
     ev.preventDefault();
+    setErroSalvar("");
     const e = {};
     for (const [campo, msg] of Object.entries(OBRIGATORIOS)) if (!String(form[campo] ?? "").trim()) e[campo] = msg;
+    if (!e.telefone && !telefoneValido(form.telefone)) e.telefone = "Telefone incompleto ou inválido. Use DDD + número, como (16) 99999-9999.";
     if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = "E-mail inválido.";
     if (form.linkDoacao && !/^https?:\/\//.test(form.linkDoacao)) e.linkDoacao = "O link deve começar com https://";
     setErros(e);
@@ -39,9 +57,13 @@ function FormPagina({ abrigo }) {
       return;
     }
     const normalizado = { ...form, instagram: (form.instagram ?? "").replace(/^@/, "").trim() };
-    salvarAbrigo(normalizado);
+    if (!salvarAbrigo(normalizado)) {
+      setErroSalvar("Não foi possível salvar: o armazenamento do navegador está cheio. Suas alterações continuam no formulário.");
+      avisar({ mensagem: "Falha ao salvar a página institucional.", erro: true });
+      return;
+    }
     setForm(normalizado);
-    setToast({ mensagem: "Página institucional atualizada." });
+    avisar({ mensagem: "Página institucional atualizada." });
   }
 
   const input = (campo, props = {}) => (
@@ -55,13 +77,13 @@ function FormPagina({ abrigo }) {
         descricao="Essas informações aparecem na página pública do abrigo e ajudam a gerar confiança e doações."
         acao={
           <Button href={`/abrigo/${abrigo.id}`} target="_blank" rel="noreferrer" variant="ghost" size="sm">
-            Ver página pública <ExternalLink size={14} />
+            Ver página pública <NovaAba />
           </Button>
         }
       />
 
       <section className={styles.secao}>
-        <h3>Identificação</h3>
+        <h2>Identificação</h2>
         <div className={styles.duas}>
           <Field label="Nome da instituição" htmlFor="nome" required error={erros.nome}>
             {input("nome")}
@@ -79,13 +101,22 @@ function FormPagina({ abrigo }) {
       </section>
 
       <section className={styles.secao}>
-        <h3>Contato e redes sociais</h3>
+        <h2>Contato e redes sociais</h2>
         <Field label="Endereço" htmlFor="endereco">
           {input("endereco")}
         </Field>
         <div className={styles.duas}>
           <Field label="Telefone / WhatsApp" htmlFor="telefone" required error={erros.telefone} hint="Usado no botão “Falar com o abrigo”.">
-            {input("telefone", { type: "tel", placeholder: "(16) 99999-9999" })}
+            <input
+              id="telefone"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              className={controlClass}
+              placeholder="(16) 99999-9999"
+              value={form.telefone ?? ""}
+              onChange={(e) => set("telefone", mascararTelefone(e.target.value))}
+            />
           </Field>
           <Field label="E-mail" htmlFor="email" error={erros.email}>
             {input("email", { type: "email" })}
@@ -97,7 +128,7 @@ function FormPagina({ abrigo }) {
       </section>
 
       <section className={styles.secao}>
-        <h3>Como ajudar</h3>
+        <h2>Como ajudar</h2>
         <Field
           label="Link para doação"
           htmlFor="linkDoacao"
@@ -117,14 +148,14 @@ function FormPagina({ abrigo }) {
       </section>
 
       <section className={styles.secao}>
-        <h3>Pré-requisitos para adoção</h3>
-        <Field htmlFor="requisitos" hint="Um por linha. Aparecem no perfil de cada animal, antes do botão de contato — assim você recebe menos dúvidas básicas.">
+        <h2>Pré-requisitos para adoção</h2>
+        <Field label="Lista de pré-requisitos para adoção" htmlFor="requisitos" hint="Um por linha. Aparecem no perfil de cada animal, antes do botão de contato — assim você recebe menos dúvidas básicas.">
           <textarea id="requisitos" className={controlClass} value={form.requisitos ?? ""} onChange={(e) => set("requisitos", e.target.value)} />
         </Field>
       </section>
 
       <section className={styles.secao}>
-        <h3>Nosso impacto</h3>
+        <h2>Nosso impacto</h2>
         <div className={styles.tres}>
           <Field label="Animais resgatados" htmlFor="resgatados">
             <input id="resgatados" type="number" min="0" className={controlClass} value={form.impacto.resgatados} onChange={(e) => setImpacto("resgatados", e.target.value)} />
@@ -138,16 +169,26 @@ function FormPagina({ abrigo }) {
         </div>
       </section>
 
+      {Object.values(erros).some(Boolean) && (
+        <p className={styles.erroSalvar} role="alert">
+          Corrija os campos destacados antes de salvar.
+        </p>
+      )}
+      {erroSalvar && (
+        <p className={styles.erroSalvar} role="alert">
+          {erroSalvar}
+        </p>
+      )}
+
       <div className={styles.rodape}>
-        <Button variant="secondary" onClick={() => setForm(abrigo)} disabled={!alterado}>
+        {alterado && <span className={styles.pendente}>Há alterações não salvas</span>}
+        <Button variant="secondary" onClick={descartar} disabled={!alterado}>
           Descartar alterações
         </Button>
         <Button type="submit" disabled={!alterado}>
           <Save size={16} /> Salvar página
         </Button>
       </div>
-
-      <Toast mensagem={toast?.mensagem} onClose={fecharToast} />
     </form>
   );
 }

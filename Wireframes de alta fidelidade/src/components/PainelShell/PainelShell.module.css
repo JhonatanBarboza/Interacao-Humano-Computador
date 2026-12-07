@@ -34,20 +34,9 @@
   font-size: var(--text-lg);
 }
 
-.brand span {
+.brand div span {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
-}
-
-.mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--color-terracota);
-  color: var(--color-white);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .usuario {
@@ -63,7 +52,7 @@
   gap: var(--space-1);
   font-size: var(--text-sm);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-terracota-dark);
+  color: var(--color-accent-text);
   text-decoration: underline;
 }
 
@@ -89,7 +78,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  border: 1.5px solid var(--color-border);
+  border: 1.5px solid var(--color-border-control);
   background: transparent;
   border-radius: var(--radius-pill);
   padding: var(--space-1) var(--space-3);
@@ -140,7 +129,7 @@
 
 .ativo {
   background: var(--color-terracota-light);
-  color: var(--color-terracota-dark);
+  color: var(--color-accent-text);
 }
 
 .sidebarRodape {
@@ -167,12 +156,12 @@
   .sidebar {
     position: static;
     flex-direction: row;
-    overflow-x: auto;
+    flex-wrap: wrap;
     padding: var(--space-2);
   }
 
   .menuLink {
-    white-space: nowrap;
+    gap: var(--space-2);
     font-size: var(--text-sm);
     padding: var(--space-2) var(--space-3);
   }
@@ -190,4 +179,19 @@
   .conteudo {
     padding: var(--space-4);
   }
+}
+
+/* A24: nada estoura a largura em 320 px */
+.layout > * {
+  min-width: 0;
+}
+
+.abrigoNome,
+.conteudo {
+  overflow-wrap: anywhere;
+}
+
+.sair {
+  min-height: 32px;
+  border-color: var(--color-border-control);
 }

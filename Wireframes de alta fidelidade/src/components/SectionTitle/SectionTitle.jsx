@@ -1,7 +1,7 @@
 import styles from "./SectionTitle.module.css";
 
 /** Título de bloco com ícone em selo, subtítulo opcional e ação à direita. */
-export function SectionTitle({ icon: Icon, title, subtitle, action, as: Tag = "h3" }) {
+export function SectionTitle({ icon: Icon, title, subtitle, action, as: Tag = "h2" }) {
   return (
     <div className={styles.wrap}>
       <div className={styles.titulo}>

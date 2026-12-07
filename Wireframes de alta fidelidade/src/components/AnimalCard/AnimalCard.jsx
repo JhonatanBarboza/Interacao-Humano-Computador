@@ -1,4 +1,9 @@
-import { ArrowRight, Cat, Dog, Heart, Mars, MapPin, PawPrint, Venus } from "lucide-react";
+import { ArrowRight, Calendar, Heart, MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
+import { rotuloRaca } from "../../data/raca";
+import { estiloDoCard } from "../../data/fotos";
+import { nomeCidade } from "../../data/distancias";
+import { IconePorte, IconeTemperamento, iconeDaEspecie, iconeDoSexo } from "../icones";
 import { getAbrigoById, useDados } from "../../data";
 import { useFavorites } from "../../hooks/useFavorites";
 import { StatusBadge } from "../StatusBadge/StatusBadge";
@@ -6,25 +11,20 @@ import { Chip } from "../Chip/Chip";
 import { Button } from "../Button/Button";
 import styles from "./AnimalCard.module.css";
 
-const ESPECIE_ICON = {
-  Cachorro: Dog,
-  Gato: Cat,
-};
-
-export function AnimalCard({ animal }) {
+export function AnimalCard({ animal, nivel: Titulo = "h3" }) {
   const dados = useDados();
   const abrigo = getAbrigoById(dados, animal.abrigoId);
   const { isFavorito, toggleFavorito } = useFavorites();
   const fav = isFavorito(animal.id);
-  const EspecieIcon = ESPECIE_ICON[animal.especie] ?? PawPrint;
-  const SexoIcon = animal.sexo === "Macho" ? Mars : Venus;
+  const EspecieIcon = iconeDaEspecie(animal.especie);
+  const SexoIcon = iconeDoSexo(animal.sexo);
   const foto = animal.fotos?.[0];
 
   return (
     <article className={styles.card}>
       <div className={styles.photo}>
         {foto ? (
-          <img src={foto} alt={`Foto de ${animal.nome}`} loading="lazy" />
+          <img src={foto} alt={`Foto de ${animal.nome}`} loading="lazy" style={estiloDoCard(foto)} />
         ) : (
           <EspecieIcon className={styles.especieIcon} aria-hidden="true" />
         )}
@@ -39,7 +39,7 @@ export function AnimalCard({ animal }) {
           title={fav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
           onClick={(e) => {
             e.preventDefault();
-            toggleFavorito(animal.id);
+            toggleFavorito(animal);
           }}
         >
           <Heart size={18} fill={fav ? "currentColor" : "none"} />
@@ -47,29 +47,52 @@ export function AnimalCard({ animal }) {
       </div>
 
       <div className={styles.body}>
-        <h3 className={styles.name}>{animal.nome}</h3>
+        <Titulo className={styles.name}>{animal.nome}</Titulo>
+        <p className={styles.raca}>{rotuloRaca(animal.raca)}</p>
         <div className={styles.meta}>
           <Chip>
-            <EspecieIcon size={12} /> {animal.especie}
+            <EspecieIcon size={14} aria-hidden="true" /> {animal.especie}
           </Chip>
           <Chip>
-            <SexoIcon size={12} /> {animal.idade}
+            <SexoIcon size={14} aria-hidden="true" /> {animal.sexo}
           </Chip>
           <Chip>
-            <PawPrint size={12} /> {animal.porte}
+            <Calendar size={14} aria-hidden="true" /> {animal.idade}
+          </Chip>
+          <Chip>
+            <IconePorte size={14} aria-hidden="true" /> {animal.porte}
           </Chip>
           {animal.temperamento && (
             <Chip accent>
-              <Heart size={12} fill="currentColor" /> {animal.temperamento}
+              <IconeTemperamento size={14} aria-hidden="true" /> {animal.temperamento}
             </Chip>
           )}
         </div>
         <p className={styles.desc}>{animal.resumo}</p>
         <div className={styles.footer}>
-          <span className={styles.local}>
-            <MapPin size={13} /> {abrigo ? `${abrigo.nome} · ${abrigo.cidade.replace(/ - [A-Z]{2}$/, "")}` : "—"}
-          </span>
-          <Button to={`/animal/${animal.id}`} variant="secondary" size="sm" aria-label={`Ver mais sobre ${animal.nome}`}>
+          {abrigo ? (
+            // H36: atalho para o endereço e o mapa do abrigo, no lugar do texto solto
+            <Link
+              to={`/abrigo/${abrigo.id}#localizacao`}
+              className={styles.local}
+              title={`Ver endereço e mapa: ${abrigo.endereco ?? abrigo.nome}`}
+            >
+              <MapPin size={16} aria-hidden="true" />
+              <span>
+                {abrigo.nome} · {nomeCidade(abrigo.cidade)}
+                <span className="sr-only"> — ver endereço e mapa</span>
+              </span>
+            </Link>
+          ) : (
+            <span />
+          )}
+          <Button
+            to={`/animal/${animal.id}`}
+            variant="secondary"
+            size="sm"
+            data-ver-mais
+            aria-label={`Ver mais sobre ${animal.nome}`}
+          >
             Ver mais <ArrowRight size={14} />
           </Button>
         </div>

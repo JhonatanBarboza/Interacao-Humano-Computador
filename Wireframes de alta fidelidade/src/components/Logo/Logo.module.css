@@ -1,0 +1,11 @@
+.logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--color-terracota);
+  color: var(--color-on-terracota);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}

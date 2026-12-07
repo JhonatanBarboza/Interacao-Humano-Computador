@@ -13,29 +13,6 @@
   padding: var(--space-3) var(--space-4);
 }
 
-.data {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 48px;
-  padding: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-white);
-  line-height: 1.1;
-}
-
-.dia {
-  font-size: var(--text-lg);
-  font-weight: var(--font-weight-bold);
-}
-
-.mes {
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-semibold);
-}
-
 .tipoIcon,
 .foto {
   width: 48px;
@@ -57,7 +34,9 @@
 }
 
 .corpo {
+  flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .meta {
@@ -76,13 +55,13 @@
   background: var(--color-white);
 }
 .resgate {
-  color: var(--color-terracota-dark);
+  color: var(--color-accent-text);
 }
 .evento {
   color: var(--color-azul-dark);
 }
 .campanha {
-  color: var(--color-success);
+  color: var(--color-success-text);
 }
 
 .abrigo {
@@ -105,4 +84,37 @@
 .vazio {
   color: var(--color-text-muted);
   margin: 0;
+}
+
+.detalhes {
+  margin-top: var(--space-2);
+  min-height: 32px;
+  border: 1.5px solid var(--color-border-control);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  color: var(--color-accent-text);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  padding: var(--space-1) var(--space-4);
+}
+
+.detalheMeta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.detalheTexto {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.detalheFotos {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.detalheFotos img {
+  width: 100%;
+  border-radius: var(--radius-sm);
 }

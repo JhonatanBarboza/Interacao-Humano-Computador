@@ -1,5 +1,5 @@
 .chip {
-  border: 1.5px solid var(--color-border);
+  border: 1.5px solid var(--color-border-control);
   background: var(--color-white);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
@@ -17,4 +17,41 @@
   background: var(--color-terracota);
   border-color: var(--color-terracota);
   color: var(--color-white);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  text-align: left;
+}
+
+/* H4: seleção múltipla = cantos retos e caixa; escolha única = pílula e círculo */
+.multiplo {
+  border-radius: var(--radius-sm);
+}
+
+.caixa {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bolinha {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.selected .bolinha {
+  background: currentColor;
+  box-shadow: inset 0 0 0 2px var(--color-terracota);
 }

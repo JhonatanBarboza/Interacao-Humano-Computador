@@ -21,7 +21,8 @@
   stroke-width: 1.5;
 }
 
-.empty h3 {
+.titulo {
+  font-size: var(--text-lg);
   margin-bottom: var(--space-2);
 }
 

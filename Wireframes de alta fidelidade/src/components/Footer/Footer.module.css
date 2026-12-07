@@ -1,12 +1,8 @@
 .footer {
   text-align: center;
   padding: var(--space-6) 0 var(--space-1);
-  color: #f3ded9;
+  color: var(--color-on-terracota);
   font-size: var(--text-sm);
-}
-
-.heart {
-  vertical-align: -2px;
 }
 
 .lema {
@@ -18,11 +14,28 @@
   align-items: center;
   gap: var(--space-1);
   font-size: var(--text-xs);
-  color: #f3ded9;
-  opacity: 0.85;
+  color: var(--color-on-terracota);
   text-decoration: underline;
 }
 
 .instituicao:hover {
-  opacity: 1;
+  text-decoration-thickness: 2px;
+}
+
+.links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin-bottom: var(--space-2);
+}
+
+.links a {
+  display: inline-block;
+  padding: var(--space-1) 0;
+  text-decoration: underline;
+}
+
+.footer p {
+  overflow-wrap: anywhere;
 }

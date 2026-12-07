@@ -75,14 +75,14 @@
   color: var(--color-text-muted);
 }
 
-.atencao h3 {
+.atencao h2 {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-lg);
 }
 
-.atencao h3 svg {
+.atencao h2 svg {
   color: var(--color-warning);
 }
 
@@ -110,7 +110,7 @@
 }
 
 .tudoCerto {
-  color: var(--color-success);
+  color: var(--color-success-text);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -139,4 +139,16 @@
   .stats {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+.atencao li {
+  flex-wrap: wrap;
+}
+
+.atencao li span {
+  min-width: 10rem;
+}
+
+.restaurar {
+  min-height: 28px;
 }

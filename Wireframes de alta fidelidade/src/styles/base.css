@@ -61,6 +61,11 @@ button {
   cursor: pointer;
 }
 
+/* sem isto, botões sem tamanho próprio herdam os 13,33px do navegador (A10) */
+:where(button, input, select, textarea) {
+  font-size: var(--text-base);
+}
+
 .container {
   max-width: var(--max-width);
   margin: 0 auto;
@@ -70,4 +75,82 @@ button {
   background: var(--color-terracota-dark);
   min-height: 100vh;
   padding: var(--space-5) 0 var(--space-16);
+}
+
+/* ---------- Acessibilidade global ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pular {
+  position: absolute;
+  left: var(--space-3);
+  top: -100px;
+  z-index: 100;
+  background: var(--color-white);
+  color: var(--color-text);
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  font-weight: var(--font-weight-bold);
+}
+
+.pular:focus {
+  top: var(--space-3);
+}
+
+/* foco visível com contraste sobre fundo claro e sobre o terracota */
+:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--color-white);
+}
+
+/* alvos de foco programático (título da tela, âncoras) */
+[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+h1[tabindex="-1"]:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 4px;
+}
+
+[id] {
+  scroll-margin-top: var(--space-4);
+}
+
+/* A26: respeita a preferência por menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* abre espaço para o aviso fixo não cobrir o fim da página */
+body.com-aviso .page-shell {
+  padding-bottom: 9rem;
+}
+
+/* sobre o fundo terracota, o anel de foco precisa ser claro por fora */
+.page-shell :focus-visible {
+  box-shadow: 0 0 0 6px var(--color-white);
 }

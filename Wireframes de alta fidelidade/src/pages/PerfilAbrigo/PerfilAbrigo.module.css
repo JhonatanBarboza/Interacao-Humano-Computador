@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-6);
-  background: linear-gradient(110deg, #5e3229 0%, #8b4a3d 55%, var(--color-sage-dark) 130%);
+  background: linear-gradient(110deg, var(--color-hero-start) 0%, var(--color-hero-mid) 55%, var(--color-sage-dark) 130%);
   color: var(--color-white);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
@@ -36,17 +36,16 @@
 
 .heroSlogan {
   margin: 0;
-  opacity: 0.9;
   font-size: var(--text-md);
 }
 
-.duasColunas {
+.empilhado {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
 }
 
-.duasColunas > * {
+.empilhado > * {
   margin: 0 !important;
 }
 
@@ -67,6 +66,7 @@
 }
 
 .contatos li {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -94,7 +94,7 @@
   align-items: flex-start;
 }
 
-.ajudaLista h4 {
+.ajudaLista h3 {
   margin: 0 0 2px;
   font-family: var(--font-body);
   font-size: var(--text-base);
@@ -138,16 +138,18 @@
 }
 
 .carrossel {
+  position: relative; /* contém os textos sr-only (absolutos) dentro da área de rolagem */
   display: flex;
   gap: var(--space-4);
   overflow-x: auto;
+  justify-content: safe center;
   scroll-snap-type: x mandatory;
   padding: var(--space-1) var(--space-1) var(--space-3);
   scrollbar-width: thin;
 }
 
 .slide {
-  flex: 0 0 280px;
+  flex: 0 0 min(280px, 100%);
   scroll-snap-align: start;
   display: flex;
 }
@@ -186,7 +188,7 @@
   border-top: 1px solid var(--color-border);
 }
 
-.adotados h4 {
+.adotados h3 {
   margin: 0 0 var(--space-3);
   font-size: var(--text-base);
 }
@@ -197,12 +199,14 @@
   gap: var(--space-3);
 }
 
-.adotados li {
+.adotados a {
+  text-decoration: underline;
+  min-height: 36px;
   display: flex;
   align-items: center;
   gap: var(--space-2);
   background: var(--color-success-bg);
-  color: var(--color-success);
+  color: var(--color-success-text);
   border-radius: var(--radius-pill);
   padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
   font-weight: var(--font-weight-semibold);
@@ -259,10 +263,6 @@
 }
 
 @media (max-width: 860px) {
-  .duasColunas {
-    grid-template-columns: 1fr;
-  }
-
   .hero {
     flex-direction: column;
     text-align: center;

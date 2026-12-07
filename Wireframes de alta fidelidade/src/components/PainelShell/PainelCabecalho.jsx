@@ -5,7 +5,7 @@ export function PainelCabecalho({ titulo, descricao, acao }) {
   return (
     <div className={styles.cabecalho}>
       <div>
-        <h2 className={styles.titulo}>{titulo}</h2>
+        <h1 className={styles.titulo}>{titulo}</h1>
         {descricao && <p className={styles.descricao}>{descricao}</p>}
       </div>
       {acao}

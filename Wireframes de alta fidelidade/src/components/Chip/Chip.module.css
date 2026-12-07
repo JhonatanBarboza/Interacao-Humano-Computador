@@ -12,5 +12,5 @@
 
 .accent {
   background: var(--color-terracota-light);
-  color: var(--color-terracota-dark);
+  color: var(--color-accent-text);
 }

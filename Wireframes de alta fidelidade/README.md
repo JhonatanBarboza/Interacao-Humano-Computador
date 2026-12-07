@@ -23,6 +23,8 @@ npm run lint      # roda o Oxlint
 | `/abrigos` | Lista de abrigos/ONGs |
 | `/abrigo/:id` | Página institucional do abrigo |
 | `/favoritos` | Animais favoritados |
+| `/como-ajudar` | Doação, itens e voluntariado |
+| `/ajuda` | Como funciona a adoção e dúvidas frequentes |
 | `/login` | Login da instituição |
 
 **Painel da instituição**
@@ -35,6 +37,13 @@ npm run lint      # roda o Oxlint
 | `/painel/animais/:id/editar` | Editar animal |
 | `/painel/pagina` | Editar página institucional |
 | `/painel/posts` | Resgates e eventos |
+| `/painel/ajuda` | Ajuda do painel |
+
+As contas de demonstração (listadas na tela de login) usam a senha `demo1234`.
+
+## Verificação
+
+Os scripts de `scripts/` geram prints e rodam axe-core, Lighthouse, fluxos por teclado e verificações por item. Como usar e resultados: [relatório do re-design](../Docs/redesign/REDESIGN.md).
 
 ## Estrutura de `src/`
 

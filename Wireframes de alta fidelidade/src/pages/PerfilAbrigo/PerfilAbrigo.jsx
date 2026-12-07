@@ -1,5 +1,6 @@
-import { useRef } from "react";
-import { useParams } from "react-router-dom";
+import { useCallback, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { Trilha } from "../../components/Navegacao/Trilha";
 import {
   ArrowRight,
   AtSign,
@@ -8,9 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ClipboardList,
-  ExternalLink,
   HandCoins,
-  Heart,
   Home,
   Mail,
   MapPin,
@@ -27,16 +26,36 @@ import { Button } from "../../components/Button/Button";
 import { AnimalCard } from "../../components/AnimalCard/AnimalCard";
 import { SectionTitle } from "../../components/SectionTitle/SectionTitle";
 import { PostList } from "../../components/PostList/PostList";
+import { MapaAbrigos } from "../../components/MapaAbrigos/MapaAbrigos";
 import { EmptyState } from "../../components/EmptyState/EmptyState";
 import { getAbrigoById, getAnimaisPorAbrigo, getPosts, linkTelefone, linkWhatsApp, useDados } from "../../data";
 import { PaginaNaoEncontrada } from "../PaginaNaoEncontrada/PaginaNaoEncontrada";
+import { IconeAjudar } from "../../components/icones";
+import { NovaAba } from "../../components/Navegacao/NovaAba";
+import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./PerfilAbrigo.module.css";
 
 export function PerfilAbrigo() {
   const { id } = useParams();
   const dados = useDados();
   const carrossel = useRef(null);
+  const [temRolagem, setTemRolagem] = useState(false);
+  // H14: as setas só aparecem quando há o que rolar
+  const medirCarrossel = useCallback((el) => {
+    carrossel.current = el;
+    if (!el) return undefined;
+    const medir = () => setTemRolagem(el.scrollWidth > el.clientWidth + 1);
+    const observador = new ResizeObserver(medir);
+    observador.observe(el);
+    [...el.children].forEach((filho) => observador.observe(filho));
+    medir();
+    return () => {
+      observador.disconnect();
+      carrossel.current = null;
+    };
+  }, []);
   const abrigo = getAbrigoById(dados, id);
+  useTitulo(abrigo?.nome ?? "Abrigo não encontrado");
 
   if (!abrigo) return <PaginaNaoEncontrada />;
 
@@ -48,24 +67,27 @@ export function PerfilAbrigo() {
 
   function rolar(direcao) {
     const el = carrossel.current;
-    el?.scrollBy({ left: direcao * el.clientWidth * 0.8, behavior: "smooth" });
+    const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el?.scrollBy({ left: direcao * el.clientWidth * 0.8, behavior: semMovimento ? "auto" : "smooth" });
   }
 
   const impacto = [
     { valor: abrigo.impacto.resgatados, label: "Animais resgatados", icon: PawPrint },
-    { valor: abrigo.impacto.adocoes, label: "Adoções realizadas", icon: Heart },
+    { valor: abrigo.impacto.adocoes, label: "Adoções realizadas", icon: Home },
     { valor: abrigo.impacto.voluntarios, label: "Voluntários ativos", icon: Users },
   ];
 
   return (
     <PageShell>
-      <main className="container">
+      <main id="conteudo" tabIndex={-1} className="container">
+        <Trilha atual={abrigo.nome} meio={[{ to: "/abrigos", texto: "Abrigos" }]} />
+
         <section className={styles.hero}>
           <span className={styles.heroIcon} aria-hidden="true">
             <Home size={44} />
           </span>
           <div>
-            <h2 className={styles.heroNome}>{abrigo.nome}</h2>
+            <h1 className={styles.heroNome}>{abrigo.nome}</h1>
             <p className={styles.heroLocal}>
               <MapPin size={16} aria-hidden="true" /> {abrigo.cidade}
             </p>
@@ -73,7 +95,7 @@ export function PerfilAbrigo() {
           </div>
         </section>
 
-        <div className={styles.duasColunas}>
+        <div className={styles.empilhado}>
           <Panel>
             <SectionTitle icon={Building2} title="Sobre a instituição" />
             <p className={styles.texto}>{abrigo.sobre}</p>
@@ -87,7 +109,7 @@ export function PerfilAbrigo() {
               <li>
                 <MessageCircle size={15} aria-hidden="true" />{" "}
                 <a href={linkWhatsApp(abrigo.telefone)} target="_blank" rel="noopener noreferrer">
-                  WhatsApp
+                  WhatsApp <NovaAba />
                 </a>
               </li>
               <li>
@@ -97,7 +119,7 @@ export function PerfilAbrigo() {
                 <li>
                   <AtSign size={15} aria-hidden="true" />{" "}
                   <a href={`https://instagram.com/${abrigo.instagram}`} target="_blank" rel="noopener noreferrer">
-                    Instagram: @{abrigo.instagram}
+                    Instagram: @{abrigo.instagram} <NovaAba />
                   </a>
                 </li>
               )}
@@ -105,14 +127,14 @@ export function PerfilAbrigo() {
           </Panel>
 
           <Panel id="ajudar">
-            <SectionTitle icon={Heart} title="Como ajudar" subtitle="Sua ajuda faz toda a diferença!" />
+            <SectionTitle icon={IconeAjudar} title="Como ajudar" subtitle="Sua ajuda faz toda a diferença!" />
             <ul className={styles.ajudaLista}>
               <li>
                 <span className={styles.ajudaIcon} aria-hidden="true">
                   <HandCoins size={18} />
                 </span>
                 <div>
-                  <h4>Doação em dinheiro</h4>
+                  <h3>Doação em dinheiro</h3>
                   <p>Ajude com custos veterinários, ração e manutenção do abrigo.</p>
                 </div>
               </li>
@@ -122,7 +144,7 @@ export function PerfilAbrigo() {
                     <Package size={18} />
                   </span>
                   <div>
-                    <h4>Doação de itens</h4>
+                    <h3>Doação de itens</h3>
                     <p>{abrigo.itensDoacao}</p>
                   </div>
                 </li>
@@ -133,7 +155,7 @@ export function PerfilAbrigo() {
                     <Users size={18} />
                   </span>
                   <div>
-                    <h4>Voluntariado</h4>
+                    <h3>Voluntariado</h3>
                     <p>{abrigo.voluntariado}</p>
                   </div>
                 </li>
@@ -142,16 +164,22 @@ export function PerfilAbrigo() {
             <div className={styles.ajudaAcoes}>
               {abrigo.linkDoacao && (
                 <Button href={abrigo.linkDoacao} target="_blank" rel="noopener noreferrer" block>
-                  <Heart size={16} /> Quero doar <ExternalLink size={14} />
+                  <HandCoins size={16} aria-hidden="true" /> Quero doar <NovaAba />
                 </Button>
               )}
               <Button href={linkWhatsApp(abrigo.telefone)} target="_blank" rel="noopener noreferrer" variant="secondary" block>
-                <MessageCircle size={16} /> Quero ser voluntário
+                <MessageCircle size={16} /> Quero ser voluntário <NovaAba />
               </Button>
             </div>
             <p className={styles.nota}>A doação é feita no site da própria instituição.</p>
           </Panel>
         </div>
+
+        <Panel className={styles.bloco} id="localizacao">
+          <SectionTitle icon={MapPin} title="Onde fica" subtitle={`${abrigo.endereco} · ${abrigo.cidade}`} />
+          <MapaAbrigos abrigos={[abrigo]} ativoId={abrigo.id} compacto />
+          <p className={styles.nota}>Mapa ilustrativo do protótipo.</p>
+        </Panel>
 
         <Panel className={styles.bloco}>
           <SectionTitle
@@ -170,30 +198,36 @@ export function PerfilAbrigo() {
             <EmptyState title="Nenhum animal disponível no momento" description="Volte em breve ou ajude o abrigo de outras formas." />
           ) : (
             <div className={styles.carrosselWrap}>
-              <button type="button" className={[styles.seta, styles.setaEsq].join(" ")} aria-label="Animais anteriores" onClick={() => rolar(-1)}>
-                <ChevronLeft size={20} />
-              </button>
-              <div className={styles.carrossel} ref={carrossel}>
+              {temRolagem && (
+                <button type="button" className={[styles.seta, styles.setaEsq].join(" ")} aria-label="Animais anteriores" onClick={() => rolar(-1)}>
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+              )}
+              <div className={styles.carrossel} ref={medirCarrossel} key={disponiveis.length}>
                 {disponiveis.map((animal) => (
                   <div className={styles.slide} key={animal.id}>
                     <AnimalCard animal={animal} />
                   </div>
                 ))}
               </div>
-              <button type="button" className={[styles.seta, styles.setaDir].join(" ")} aria-label="Próximos animais" onClick={() => rolar(1)}>
-                <ChevronRight size={20} />
-              </button>
+              {temRolagem && (
+                <button type="button" className={[styles.seta, styles.setaDir].join(" ")} aria-label="Próximos animais" onClick={() => rolar(1)}>
+                  <ChevronRight size={20} aria-hidden="true" />
+                </button>
+              )}
             </div>
           )}
 
           {adotados.length > 0 && (
             <div className={styles.adotados}>
-              <h4>Já encontraram um lar</h4>
+              <h3>Já encontraram um lar</h3>
               <ul>
                 {adotados.map((a) => (
                   <li key={a.id}>
-                    {a.fotos?.[0] ? <img src={a.fotos[0]} alt="" /> : <PawPrint size={18} aria-hidden="true" />}
-                    {a.nome}
+                    <Link to={`/animal/${a.id}`}>
+                      {a.fotos?.[0] ? <img src={a.fotos[0]} alt="" /> : <PawPrint size={18} aria-hidden="true" />}
+                      {a.nome}
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -212,7 +246,7 @@ export function PerfilAbrigo() {
           </Panel>
         )}
 
-        <div className={[styles.duasColunas, styles.bloco].join(" ")}>
+        <div className={[styles.empilhado, styles.bloco].join(" ")}>
           <Panel>
             <SectionTitle icon={Newspaper} title="Últimos resgates e eventos" />
             <PostList posts={posts.slice(0, 3)} />

@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { useParams } from "react-router-dom";
 import {
+  Activity,
   ArrowRight,
   Baby,
   Building2,
@@ -8,23 +8,18 @@ import {
   Check,
   ClipboardList,
   FileText,
-  Flag,
   Heart,
-  HeartPulse,
   Home,
   Mail,
-  Mars,
   MapPin,
   MessageCircle,
   PawPrint,
   Phone,
   Scissors,
-  Smile,
-  Stethoscope,
   Syringe,
-  Venus,
   X,
 } from "lucide-react";
+import { IconeEspeciais, IconePorte, IconeTemperamento, iconeDaEspecie, iconeDoSexo } from "../../components/icones";
 import { getAbrigoById, getAnimalById, linkTelefone, linkWhatsApp, useDados } from "../../data";
 import { useFavorites } from "../../hooks/useFavorites";
 import { PageShell } from "../../components/PageShell/PageShell";
@@ -34,29 +29,32 @@ import { StatusBadge } from "../../components/StatusBadge/StatusBadge";
 import { SectionTitle } from "../../components/SectionTitle/SectionTitle";
 import { MapaAbrigos } from "../../components/MapaAbrigos/MapaAbrigos";
 import { PaginaNaoEncontrada } from "../PaginaNaoEncontrada/PaginaNaoEncontrada";
+import { Galeria } from "../../components/Galeria/Galeria";
+import { Trilha } from "../../components/Navegacao/Trilha";
+import { NovaAba } from "../../components/Navegacao/NovaAba";
+import { useTitulo } from "../../hooks/useTitulo";
 import styles from "./PerfilAnimal.module.css";
 
 export function PerfilAnimal() {
   const { id } = useParams();
   const dados = useDados();
   const animal = getAnimalById(dados, id);
+  useTitulo(animal?.nome ?? "Animal não encontrado");
   const { isFavorito, toggleFavorito } = useFavorites();
-  const [fotoAtual, setFotoAtual] = useState(0);
 
   if (!animal) return <PaginaNaoEncontrada />;
 
   const abrigo = getAbrigoById(dados, animal.abrigoId);
   const fotos = animal.fotos ?? [];
-  const indiceFoto = Math.min(fotoAtual, Math.max(fotos.length - 1, 0));
   const fav = isFavorito(animal.id);
-  const temVariasFotos = fotos.length > 1;
   const adotado = animal.status === "adotado";
-  const SexoIcon = animal.sexo === "Macho" ? Mars : Venus;
+  const SexoIcon = iconeDoSexo(animal.sexo);
+  const EspecieIcon = iconeDaEspecie(animal.especie);
   const requisitos = (abrigo.requisitos ?? "").split("\n").filter((r) => r.trim());
 
   const dadosObjetivos = [
-    { label: "Espécie", value: animal.especie, icon: PawPrint, tone: "terracota" },
-    { label: "Porte", value: animal.porte, icon: Flag, tone: "rosa" },
+    { label: "Espécie", value: animal.especie, icon: iconeDaEspecie(animal.especie), tone: "terracota" },
+    { label: "Porte", value: animal.porte, icon: IconePorte, tone: "rosa" },
     { label: "Idade", value: animal.idade, icon: Calendar, tone: "laranja" },
     { label: "Sexo", value: animal.sexo, icon: SexoIcon, tone: "azul" },
   ];
@@ -65,63 +63,27 @@ export function PerfilAnimal() {
     { label: "Vacinado", ok: animal.vacinado, icon: Syringe },
     { label: "Castrado", ok: animal.castrado, icon: Scissors },
     { label: "Convive com crianças", ok: animal.compativelCriancas, icon: Baby },
-    { label: "Convive com outros pets", ok: animal.compativelPets, icon: PawPrint },
+    { label: "Convive com outros animais", ok: animal.compativelPets, icon: PawPrint },
   ];
-
-  function fotoAnterior() {
-    setFotoAtual((i) => (i - 1 + fotos.length) % fotos.length);
-  }
-
-  function proximaFoto() {
-    setFotoAtual((i) => (i + 1) % fotos.length);
-  }
 
   return (
     <PageShell>
-      <main className="container">
+      <main id="conteudo" tabIndex={-1} className="container">
+        <Trilha atual={animal.nome} />
+
         <div className={styles.topGrid}>
-          <div className={styles.galeria}>
-            <div className={styles.fotoPrincipal}>
-              {fotos.length > 0 && <img src={fotos[indiceFoto]} alt={`Foto ${indiceFoto + 1} de ${fotos.length} de ${animal.nome}`} />}
-
-              <span className={styles.badgeAdocao}>
-                <StatusBadge status={animal.status} />
-              </span>
-
-              <button
-                type="button"
-                className={[styles.favBtn, fav ? styles.favBtnActive : ""].join(" ")}
-                aria-label={fav ? `Remover ${animal.nome} dos favoritos` : `Adicionar ${animal.nome} aos favoritos`}
-                aria-pressed={fav}
-                onClick={() => toggleFavorito(animal.id)}
-              >
-                <Heart size={18} fill={fav ? "currentColor" : "none"} />
-              </button>
-
-              {temVariasFotos && (
-                <>
-                  <button type="button" className={`${styles.navBtn} ${styles.navPrev}`} aria-label="Foto anterior" onClick={fotoAnterior}>
-                    ‹
-                  </button>
-                  <button type="button" className={`${styles.navBtn} ${styles.navNext}`} aria-label="Próxima foto" onClick={proximaFoto}>
-                    ›
-                  </button>
-                  <div className={styles.dots}>
-                    {fotos.map((_, i) => (
-                      <button
-                        type="button"
-                        key={i}
-                        aria-label={`Ver foto ${i + 1}`}
-                        aria-current={i === indiceFoto}
-                        className={[styles.dot, i === indiceFoto ? styles.dotActive : ""].join(" ")}
-                        onClick={() => setFotoAtual(i)}
-                      />
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
+          <Galeria key={animal.id} fotos={fotos} nome={animal.nome} semFoto={<EspecieIcon size={72} aria-hidden="true" />}>
+            <button
+              type="button"
+              className={[styles.favBtn, fav ? styles.favBtnActive : ""].join(" ")}
+              aria-label={fav ? `Remover ${animal.nome} dos favoritos` : `Adicionar ${animal.nome} aos favoritos`}
+              aria-pressed={fav}
+              title={fav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+              onClick={() => toggleFavorito(animal)}
+            >
+              <Heart size={20} fill={fav ? "currentColor" : "none"} aria-hidden="true" />
+            </button>
+          </Galeria>
 
           <div className={styles.infoCol}>
             <Panel>
@@ -129,9 +91,9 @@ export function PerfilAnimal() {
                 <span className={styles.iconeCirculo} aria-hidden="true">
                   <PawPrint size={20} />
                 </span>
-                <h2 className={styles.nome}>{animal.nome}</h2>
+                <h1 className={styles.nome}>{animal.nome}</h1>
               </div>
-              <StatusBadge status={animal.status} variant="full" withDot />
+              <StatusBadge status={animal.status} variant="full" />
             </Panel>
 
             <Panel>
@@ -151,9 +113,9 @@ export function PerfilAnimal() {
             </Panel>
 
             <Panel>
-              <SectionTitle icon={HeartPulse} title="Saúde e temperamento" />
+              <SectionTitle icon={Activity} title="Saúde e temperamento" />
               <div className={styles.temperamento}>
-                <Smile size={18} aria-hidden="true" />
+                <IconeTemperamento size={18} aria-hidden="true" />
                 <span>
                   Temperamento: <strong>{animal.temperamento || "não informado"}</strong>
                 </span>
@@ -169,7 +131,7 @@ export function PerfilAnimal() {
               </ul>
               {animal.necessidadesEspeciais && (
                 <p className={styles.especiais}>
-                  <Stethoscope size={16} aria-hidden="true" /> Tem necessidades especiais — veja os detalhes em “Sobre mim”.
+                  <IconeEspeciais size={16} aria-hidden="true" /> Tem necessidades especiais — veja os detalhes em “Sobre mim”.
                 </p>
               )}
             </Panel>
@@ -210,14 +172,6 @@ export function PerfilAnimal() {
         )}
 
         <div className={styles.acoes}>
-          <Button
-            variant="secondary"
-            className={[styles.acaoBtn, styles.acaoFavoritar].join(" ")}
-            onClick={() => toggleFavorito(animal.id)}
-            aria-pressed={fav}
-          >
-            <Heart size={16} fill={fav ? "currentColor" : "none"} /> {fav ? "Adicionado aos favoritos" : "Adicionar aos favoritos"}
-          </Button>
           {adotado ? (
             <Button variant="primary" className={[styles.acaoBtn, styles.acaoFalar].join(" ")} to={`/abrigo/${abrigo.id}`}>
               Ver outros animais do abrigo <ArrowRight size={16} />
@@ -226,11 +180,14 @@ export function PerfilAnimal() {
             <Button
               variant="primary"
               className={[styles.acaoBtn, styles.acaoFalar].join(" ")}
-              href={linkWhatsApp(abrigo.telefone)}
+              href={linkWhatsApp(
+                abrigo.telefone,
+                `Olá! Vi o perfil de ${animal.nome} no Patas que Acolhem e tenho interesse em adotar.`,
+              )}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <MessageCircle size={16} /> Falar com o abrigo pelo WhatsApp
+              <MessageCircle size={16} /> Falar com o abrigo pelo WhatsApp <NovaAba />
             </Button>
           )}
         </div>
@@ -250,7 +207,7 @@ export function PerfilAnimal() {
                 <Home size={22} />
               </span>
               <div>
-                <h4 className={styles.abrigoNome}>{abrigo.nome}</h4>
+                <h3 className={styles.abrigoNome}>{abrigo.nome}</h3>
                 <p className={styles.abrigoSlogan}>{abrigo.slogan}</p>
                 <ul className={styles.abrigoContato}>
                   <li>
