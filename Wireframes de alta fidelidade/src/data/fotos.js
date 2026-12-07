@@ -6,7 +6,6 @@
  * Fotos enviadas pela instituição aparecem inteiras no card e centralizadas na galeria.
  */
 const FOTOS = {
-  "/animais/thor/foto1.png": { inteira: true, galeria: "50% 10%" },
   "/animais/luna/foto1.png": { posicao: "50% 12%" },
   "/animais/bento/foto1.png": { posicao: "50% 40%" },
   "/animais/bento/foto2.png": { posicao: "50% 45%" },

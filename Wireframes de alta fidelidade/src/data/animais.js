@@ -1,26 +1,5 @@
 export const ANIMAIS = [
   {
-    id: "thor",
-    nome: "Thor",
-    especie: "Cachorro",
-    raca: "Vira-lata (tricolor)",
-    porte: "Médio",
-    idade: "2 anos",
-    sexo: "Macho",
-    temperamento: "Brincalhão",
-    vacinado: true,
-    castrado: true,
-    necessidadesEspeciais: false,
-    compativelCriancas: true,
-    compativelPets: true,
-    fotos: ["/animais/thor/foto1.png"],
-    status: "disponivel",
-    abrigoId: "esperanca",
-    resumo: "Thor é muito carinhoso, adora brincar e se dá bem com outros cães. Ideal para famílias!",
-    descricao:
-      "Oi, eu sou o Thor! Sou um cachorro tricolor, muito carinhoso, brincalhão e cheio de energia. Adoro passear na guia, correr, brincar com bolinhas e estar perto de pessoas. Sou dócil, me dou bem com outros cães e adoro receber carinho. Estou em busca de uma família que tenha tempo, amor e espaço para dividir muitas aventuras comigo!",
-  },
-  {
     id: "luna",
     nome: "Luna",
     especie: "Gato",

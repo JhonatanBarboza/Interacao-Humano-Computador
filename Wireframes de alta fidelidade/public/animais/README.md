@@ -4,7 +4,7 @@ Cada animal tem uma pasta com o mesmo `id` usado em `src/data/animais.js`.
 As fotos são nomeadas em sequência, começando em `foto1`:
 
 ```
-public/animais/thor/foto1.png
+public/animais/luna/foto1.png
 public/animais/bento/foto1.png
 public/animais/bento/foto2.png
 public/animais/bento/foto3.png
@@ -13,7 +13,7 @@ public/animais/bento/foto3.png
 A quantidade de fotos varia por animal — o campo `fotos` em cada registro
 de `animais.js` lista os caminhos (a primeira é a foto principal do card).
 
-Pastas atuais: `thor`, `luna`, `bento`, `mia`, `toby`, `nina`, `mel`,
+Pastas atuais: `luna`, `bento`, `mia`, `toby`, `nina`, `mel`,
 `gaia`, `pit`.
 
 - Formato: `.png`.
